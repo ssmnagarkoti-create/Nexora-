@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080f1e">
+<title>Nexora | Business Management Platform</title>
+<meta name="description" content="Nexora brings your customers, orders, inventory and business analytics together in one workspace.">
+
+<style>
+:root{
+  --bg:#080f1e;
+  --panel:#101a2b;
+  --panel2:#142137;
+  --blue:#3978f6;
+  --blue2:#6096ff;
+  --white:#f5f7fc;
+  --muted:#94a3b8;
+  --border:#25344d;
+  --green:#35d49a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.6;
+}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+.container{width:min(1160px,90%);margin:auto}
+
+/* NAVIGATION */
+header{
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:10;
+  background:rgba(8,15,30,.94);
+  backdrop-filter:blur(15px);
+}
+nav{
+  min-height:76px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;
+}
+.logo{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:1px}
+.logo-icon{
+  width:37px;height:37px;background:var(--blue);
+  border-radius:10px;display:grid;place-items:center;
+  font-size:21px;color:white;
+}
+.nav-links{display:flex;gap:30px;color:var(--muted);font-size:14px}
+.nav-links a:hover{color:white}
+.nav-actions{display:flex;align-items:center;gap:18px;font-size:14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:12px 20px;border-radius:8px;font-weight:650;
+  font-size:14px;border:1px solid transparent;transition:.2s;
+}
+.btn-primary{background:var(--blue);color:white}
+.btn-primary:hover{background:#2864dc;transform:translateY(-2px)}
+.btn-outline{border-color:var(--border);color:white}
+.btn-outline:hover{background:var(--panel)}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:25px}
+
+/* HERO */
+.hero{
+  padding:100px 0 90px;display:grid;
+  grid-template-columns:1fr 1.12fr;gap:55px;align-items:center;
+}
+.eyebrow{
+  color:#79a7ff;font-size:12px;font-weight:750;
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:22px;
+}
+h1{font-size:clamp(42px,5vw,65px);line-height:1.1;letter-spacing:-2.5px}
+h1 span{color:var(--blue2)}
+.hero-copy>p{color:var(--muted);font-size:16px;max-width:470px;margin:24px 0 30px}
+.hero-actions{display:flex;gap:13px;flex-wrap:wrap}
+.trust{margin-top:28px;color:var(--muted);font-size:12px}
+
+/* DASHBOARD PREVIEW */
+.preview{
+  background:#0d1728;border:1px solid #283851;
+  border-radius:15px;padding:15px;
+  box-shadow:0 25px 80px #0008;overflow:hidden;
+}
+.preview-top{display:flex;justify-content:space-between;align-items:center;padding:5px 5px 15px}
+.preview-brand{font-weight:750;font-size:13px}
+.preview-label{font-size:10px;color:var(--muted)}
+.preview-body{display:grid;grid-template-columns:112px 1fr;gap:12px}
+.preview-sidebar{background:#101d31;border-radius:9px;padding:13px 8px}
+.side-item{font-size:10px;color:#93a3ba;padding:10px 8px;border-radius:5px;margin-bottom:4px}
+.side-item.active{background:#203b68;color:#8bb5ff}
+.preview-main{min-width:0}
+.welcome{font-size:15px;font-weight:700;margin:4px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.kpi{background:#142137;border:1px solid #263750;border-radius:8px;padding:12px}
+.kpi small{color:var(--muted);font-size:9px}
+.kpi strong{display:block;font-size:19px;margin:5px 0}
+.positive{font-size:9px;color:var(--green)}
+.chart-card,.transactions{
+  margin-top:10px;background:#142137;
+  border:1px solid #263750;border-radius:8px;padding:12px;
+}
+.chart-heading{display:flex;justify-content:space-between;font-size:11px;margin-bottom:12px}
+.chart-heading span{color:var(--muted)}
+.chart{width:100%;height:105px}
+.transaction-row{
+  display:flex;justify-content:space-between;
+  padding:8px 0;border-bottom:1px solid #263750;font-size:9px;
+}
+.transaction-row:last-child{border:0}
+.transaction-row span:last-child{color:var(--green)}
+
+/* FEATURES */
+.section{padding:85px 0}
+.section-heading{text-align:center;max-width:650px;margin:0 auto 45px}
+.section-heading h2{font-size:36px;letter-spacing:-1px}
+.section-heading p{color:var(--muted);margin-top:12px;font-size:15px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:25px;transition:.2s;
+}
+.feature:hover{border-color:#4269a5;transform:translateY(-3px)}
+.feature-icon{
+  width:42px;height:42px;background:#1a3154;color:#79aaff;
+  border-radius:10px;display:grid;place-items:center;
+  font-size:20px;margin-bottom:20px;
+}
+.feature h3{font-size:17px;margin-bottom:9px}
+.feature p{font-size:13px;color:var(--muted)}
+
+/* WORKFLOW */
+.workflow{
+  display:grid;grid-template-columns:1fr 1fr;gap:55px;
+  align-items:center;background:var(--panel);
+  border:1px solid var(--border);padding:40px;border-radius:15px;
+}
+.workflow h2{font-size:34px;line-height:1.2}
+.workflow p{color:var(--muted);margin-top:15px;font-size:14px}
+.workflow-list{display:grid;gap:20px}
+.workflow-item{display:flex;gap:14px;align-items:flex-start}
+.number{
+  min-width:31px;height:31px;border-radius:9px;
+  background:#1b3762;color:#8db6ff;
+  display:grid;place-items:center;font-weight:700;
+}
+.workflow-item strong{font-size:14px}
+.workflow-item p{font-size:12px;margin-top:3px}
+
+/* CTA */
+.pricing{
+  background:linear-gradient(135deg,#102444,#111c31);
+  border:1px solid #2b4770;border-radius:15px;
+  padding:45px;text-align:center;max-width:720px;margin:auto;
+}
+.pricing h2{font-size:32px}
+.pricing p{color:var(--muted);margin:12px auto 24px;max-width:480px}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:30px 0;color:var(--muted);font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+
+/* MOBILE */
+@media(max-width:850px){
+  .hero{grid-template-columns:1fr;gap:45px;padding-top:70px}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .workflow{gap:30px;padding:28px}
+}
+@media(max-width:600px){
+  nav{min-height:68px}
+  .nav-links{
+    display:none;position:absolute;top:68px;left:0;right:0;
+    background:#101a2b;padding:20px 5%;
+    flex-direction:column;gap:18px;
+    border-bottom:1px solid var(--border);
+  }
+  .nav-links.open{display:flex}
+  .nav-actions .login{display:none}
+  .menu-btn{display:block}
+  .hero{padding:65px 0}
+  h1{letter-spacing:-1.5px}
+  .hero-copy>p{font-size:14px}
+  .preview{padding:9px}
+  .preview-body{grid-template-columns:82px 1fr;gap:7px}
+  .side-item{font-size:8px;padding:8px 4px}
+  .kpi{padding:9px}
+  .kpi strong{font-size:16px}
+  .features{grid-template-columns:1fr}
+  .section{padding:65px 0}
+  .section-heading h2{font-size:29px}
+  .workflow{grid-template-columns:1fr;padding:23px}
+  .workflow h2{font-size:28px}
+  .pricing{padding:30px 20px}
+}
+
+/* ACCESSIBILITY */
+a:focus-visible,button:focus-visible{
+  outline:2px solid var(--blue2);
+  outline-offset:3px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container">
+<nav>
+  <a href="#" class="logo">
+    <span class="logo-icon">N</span>NEXORA
+  </a>
+
+  <div class="nav-links" id="navLinks">
+    <a href="#features">Features</a>
+    <a href="#workflow">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">About</a>
+  </div>
+
+  <div class="nav-actions">
+    <a class="login" href="#get-started">Log in</a>
+    <a class="btn btn-primary" href="#get-started">Get started</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+  </div>
+</nav>
+</div>
+</header>
+
+<main>
+
+<section class="container hero">
+  <div class="hero-copy">
+    <div class="eyebrow">The smarter way to manage business</div>
+    <h1>Everything your business needs. <span>One platform.</span></h1>
+    <p>Bring customers, orders, inventory and finances together in one powerful workspace. Spend less time managing and more time growing.</p>
+    <div class="hero-actions">
+      <a href="#get-started" class="btn btn-primary">Get started →</a>
+      <a href="#features" class="btn btn-outline">Explore platform</a>
+    </div>
+    <div class="trust">One workspace · Clear insights · Better decisions</div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-top">
+      <div class="preview-brand">NEXORA <span class="preview-label"> / OVERVIEW</span></div>
+      <div class="preview-label">Business dashboard</div>
+    </div>
+
+    <div class="preview-body">
+      <aside class="preview-sidebar">
+        <div class="side-item active">▦ Overview</div>
+        <div class="side-item">♙ Customers</div>
+        <div class="side-item">▤ Orders</div>
+        <div class="side-item">▣ Products</div>
+        <div class="side-item">↗ Sales</div>
+        <div class="side-item">▥ Reports</div>
+        <div class="side-item">⚙ Settings</div>
+      </aside>
+
+      <div class="preview-main">
+        <div class="welcome">Business overview</div>
+
+        <div class="kpis">
+          <div class="kpi"><small>Total revenue</small><strong>$48,290</strong><div class="positive">↑ 12.8%</div></div>
+          <div class="kpi"><small>Total orders</small><strong>1,284</strong><div class="positive">↑ 8.2%</div></div>
+          <div class="kpi"><small>Customers</small><strong>3,642</strong><div class="positive">↑ 15.4%</div></div>
+          <div class="kpi"><small>Growth rate</small><strong>24.6%</strong><div class="positive">↑ 4.3%</div></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-heading"><strong>Revenue overview</strong><span>Last 7 months</span></div>
+          <svg class="chart" viewBox="0 0 400 115" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#3978f6" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#3978f6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 90 L65 72 L125 80 L185 45 L245 58 L310 25 L400 12 L400 115 L0 115Z" fill="url(#area)"/>
+            <path d="M0 90 L65 72 L125 80 L185 45 L245 58 L310 25 L400 12" fill="none" stroke="#5794ff" stroke-width="3" stroke-linecap="round"/>
+            <g stroke="#34445e" stroke-dasharray="3 5">
+              <path d="M0 30H400"/>
+              <path d="M0 70H400"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="transactions">
+          <div class="chart-heading"><strong>Recent transactions</strong><span>View all</span></div>
+          <div class="transaction-row"><span>Order #1024</span><span>+$240</span></div>
+          <div class="transaction-row"><span>Order #1023</span><span>+$180</span></div>
+          <div class="transaction-row"><span>Order #1022</span><span>+$320</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="features">
+  <div class="section-heading">
+    <div class="eyebrow">One connected workspace</div>
+    <h2>Everything in one place.</h2>
+    <p>Manage your essential business operations through one organized platform.</p>
+  </div>
+
+  <div class="features">
+    <article class="feature"><div class="feature-icon">▦</div><h3>Smart dashboard</h3><p>See your business performance through clear metrics and useful insights.</p></article>
+    <article class="feature"><div class="feature-icon">♙</div><h3>Customer management</h3><p>Organize customer information, profiles and purchase history.</p></article>
+    <article class="feature"><div class="feature-icon">▤</div><h3>Order management</h3><p>Track orders, monitor progress and keep business activity organized.</p></article>
+    <article class="feature"><div class="feature-icon">▣</div><h3>Inventory control</h3><p>Manage products, stock levels and inventory information.</p></article>
+    <article class="feature"><div class="feature-icon">↗</div><h3>Sales and finance</h3><p>Understand revenue, expenses and financial performance.</p></article>
+    <article class="feature"><div class="feature-icon">▥</div><h3>Reports and analytics</h3><p>Turn business information into clear reports and insights.</p></article>
+  </div>
+</section>
+
+<section class="section container" id="workflow">
+  <div class="workflow">
+    <div>
+      <div class="eyebrow">Designed for clarity</div>
+      <h2>Your business. Organized from one place.</h2>
+      <p>Nexora brings everyday operations together, helping you understand what is happening across your business without jumping between disconnected tools.</p>
+    </div>
+
+    <div class="workflow-list">
+      <div class="workflow-item"><span class="number">01</span><div><strong>Connect your workspace</strong><p>Set up your business and account.</p></div></div>
+      <div class="workflow-item"><span class="number">02</span><div><strong>Manage daily operations</strong><p>Organize customers, orders and products.</p></div></div>
+      <div class="workflow-item"><span class="number">03</span><div><strong>Understand your performance</strong><p>Review useful business reports and insights.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="pricing">
+  <div class="pricing">
+    <div class="eyebrow">Your next step</div>
+    <h2>Bring your business together.</h2>
+    <p>Discover a more organized way to manage your customers, operations and business performance.</p>
+    <a href="#get-started" class="btn btn-primary">Get started →</a>
+  </div>
+</section>
+
+<section class="section container" id="about">
+  <div class="section-heading">
+    <div class="eyebrow">About Nexora</div>
+    <h2>Built around your business.</h2>
+    <p>Nexora is designed to bring essential business management tools into one clear, connected workspace.</p>
+  </div>
+</section>
+
+<section class="section container" id="get-started">
+  <div class="section-heading">
+    <div class="eyebrow">Nexora workspace</div>
+    <h2>Your business starts here.</h2>
+    <p>Account registration and login will be connected in the authentication stage.</p>
+    <a href="#top" class="btn btn-primary">Back to top ↑</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+<div class="container footer-inner">
+  <a href="#" class="logo"><span class="logo-icon">N</span>NEXORA</a>
+  <span>© 2026 Nexora. All rights reserved.</span>
+  <span>Business management, simplified.</span>
+</div>
+</footer>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+  const isOpen = navLinks.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+  menuBtn.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "Open menu");
+  });
+});
+</script>
+
+</body>
+</html>
