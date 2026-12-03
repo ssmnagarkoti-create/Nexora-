@@ -640,7 +640,20 @@ form.addEventListener("submit", event => {
   showMessage("Your form is valid. Real account creation and login will be enabled after we connect Supabase.");
 });
 </script>
+<!-- Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+  const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7";
+
+  window.nexoraSupabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  console.log("Nexora Supabase connected!");
+</script>
 </body>
     </html>
   
