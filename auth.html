@@ -653,6 +653,63 @@ form.addEventListener("submit", event => {
 
   console.log("Nexora Supabase connected!");
 </script>
+  <script>
+const supabaseClient = window.nexoraSupabase;
+
+const authForm = document.getElementById("auth");
+
+authForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name")?.value.trim();
+  const email = document.getElementById("email")?.value.trim();
+  const password = document.getElementById("password")?.value;
+  const confirmPassword = document.getElementById("confirmPassword")?.value;
+
+  const isSignup = document.querySelector(".auth-tab.active")?.textContent
+    ?.toLowerCase().includes("create");
+
+  if (!supabaseClient) {
+    alert("Supabase connection not found. Please check your configuration.");
+    return;
+  }
+
+  if (isSignup) {
+    if (password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert("Account created! Check your email for verification.");
+  } else {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert("Login successful!");
+    window.location.href = "dashboard.html";
+  }
+});
+  </script>
 </body>
     </html>
   
