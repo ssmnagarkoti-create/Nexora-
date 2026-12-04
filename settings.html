@@ -137,7 +137,14 @@ document.getElementById("logoutButton").addEventListener("click", async function
   await client.auth.signOut();
   window.location.href = "auth.html";
 });
+document.getElementById("logoFile").addEventListener("change", function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
 
+  const preview = document.getElementById("logoPreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
 loadSettings();
 </script>
 </body>
