@@ -32,7 +32,9 @@ button:disabled{opacity:.6;cursor:wait}
 <form id="settingsForm">
 <label for="accountEmail">Login Email</label>
 <input id="accountEmail" type="email" disabled>
-
+<label for="logoFile">Business Logo</label>
+<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+<img id="logoPreview" style="display:none;width:100px;height:100px;object-fit:contain;margin-top:12px;border-radius:10px">
 <label for="businessName">Business Name</label>
 <input id="businessName" type="text" placeholder="Enter your business name">
 
