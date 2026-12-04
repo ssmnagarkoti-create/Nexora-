@@ -213,25 +213,23 @@ function render() {
   document.getElementById("customerCount").textContent = customers.length;
   document.getElementById("productCount").textContent = products.length;
 
-  document.getElementById("analyticsRevenue").textContent =
-    "Rs. " + revenue.toLocaleString();
+  document.getElementById("analyticsRevenue").textContent = "Rs. " + revenue.toLocaleString();
   document.getElementById("analyticsOrders").textContent = orders.length;
 
   document.getElementById("ordersTotal").textContent = orders.length + " orders";
   document.getElementById("customersTotal").textContent = customers.length + " customers";
   document.getElementById("productsTotal").textContent = products.length + " products";
 
-  const orderRows = orders.map(o => `
-    <tr>
-      <td>${safe(o.id)}</td>
-      <td>${safe(o.customer)}</td>
-      <td>Rs. ${o.amount.toLocaleString()}</td>
-      <td><span class="status pending">${safe(o.status)}</span></td>
-    </tr>
-  `).join("");
-
   document.getElementById("ordersTable").innerHTML =
-    orderRows || '<tr><td colspan="4" class="empty">No orders yet.</td></tr>';
+    orders.map(o => `
+      <tr>
+        <td>${safe(o.id)}</td>
+        <td>${safe(o.customer)}</td>
+        <td>Rs. ${o.amount.toLocaleString()}</td>
+        <td>${safe(o.status)}</td>
+        <td><button onclick="deleteRecord('orders', ${Number(String(o.id).replace('NX-', ''))})">Delete</button></td>
+      </tr>
+    `).join("") || '<tr><td colspan="5">No orders yet.</td></tr>';
 
   document.getElementById("recentOrders").innerHTML =
     orders.slice(0, 5).map(o => `
@@ -239,48 +237,27 @@ function render() {
         <td>${safe(o.id)}</td>
         <td>${safe(o.customer)}</td>
         <td>Rs. ${o.amount.toLocaleString()}</td>
-        <td><span class="status pending">${safe(o.status)}</span></td>
       </tr>
-    `).join("") ||
-    '<tr><td colspan="4" class="empty">No orders yet. Add your first order.</td></tr>';
+    `).join("") || '<tr><td colspan="3">No orders yet.</td></tr>';
 
   document.getElementById("customersTable").innerHTML =
-  customers.map(c => `
-    <tr>
-      <td>${safe(c.name)}</td>
-      <td>${safe(c.email || "—")}</td>
-      <td>
-        <button onclick="deleteRecord('customers', ${c.id})">
-          Delete
-        </button>
-      </td>
-    </tr>
-  `).join("") || '<tr><td colspan="3">No customers yet.</td></tr>';
-  
+    customers.map(c => `
+      <tr>
+        <td>${safe(c.name)}</td>
+        <td>${safe(c.email || "—")}</td>
+        <td><button onclick="deleteRecord('customers', ${c.id})">Delete</button></td>
+      </tr>
+    `).join("") || '<tr><td colspan="3">No customers yet.</td></tr>';
+
   document.getElementById("productsTable").innerHTML =
     products.map(p => `
-      <tr><td>${safe(p.name)}</td><td>Rs. ${p.price.toLocaleString()}</td></tr>
-    `).join("") ||
-    '<tr><td colspan="2" class="empty">No products yet.</td></tr>';
+      <tr>
+        <td>${safe(p.name)}</td>
+        <td>Rs. ${p.price.toLocaleString()}</td>
+        <td><button onclick="deleteRecord('products', ${p.id})">Delete</button></td>
+      </tr>
+    `).join("") || '<tr><td colspan="3">No products yet.</td></tr>';
 }
-async function deleteRecord(table, id) {
-  if (!confirm("Are you sure you want to delete this record?")) return;
-
-  if (!["customers", "products", "orders"].includes(table)) return;
-
-  const { error } = await db
-    .from(table)
-    .delete()
-    .eq("id", id)
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  await loadData();
-    }
 async function loadData() {
   const [c, p, o] = await Promise.all([
     db.from("customers").select("*").order("created_at", { ascending: false }),
