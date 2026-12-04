@@ -258,6 +258,23 @@ function render() {
       </tr>
     `).join("") || '<tr><td colspan="3">No products yet.</td></tr>';
 }
+  window.deleteRecord = async function(table, id) {
+  if (!confirm("Delete this record?")) return;
+
+  const { error } = await db
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadData();
+};
+  
 async function loadData() {
   const [c, p, o] = await Promise.all([
     db.from("customers").select("*").order("created_at", { ascending: false }),
