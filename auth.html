@@ -158,6 +158,7 @@ authForm.addEventListener("submit", async (event) => {
       });
 
       if (error) throw error;
+      window.location.href = "dashboard.html";
 
       message.textContent = "Login successful! Your account is connected.";
     }
