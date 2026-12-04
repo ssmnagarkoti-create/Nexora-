@@ -4,435 +4,671 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexora | Dashboard</title>
+<title>Nexora | Business Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1120;color:#f1f5f9;font-family:Inter,Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#101a2d;border-right:1px solid #26344b;padding:25px 17px;flex-shrink:0}
-.logo{font-size:25px;font-weight:800;margin:5px 10px 35px;color:#fff}
-.logo span{color:#438cff}
-.nav-title{font-size:11px;color:#75839b;margin:22px 10px 10px;letter-spacing:1.5px}
-.nav button{display:block;width:100%;text-align:left;padding:13px 14px;border:0;background:transparent;color:#9ba9bd;border-radius:9px;margin:4px 0}
-.nav button:hover,.nav button.active{background:#1b2d49;color:#fff}
-.main{flex:1;min-width:0;padding:30px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}
-h1{font-size:26px;margin:0}
-.muted{color:#8c9bb1;font-size:13px}
-.primary{background:#347ff0;color:white;border:0;border-radius:8px;padding:11px 16px}
-.secondary{background:#1a2940;color:#dce7f8;border:1px solid #34445e;border-radius:8px;padding:9px 13px}
-.danger{background:#48232d;color:#ffb5c0;border:1px solid #733343;border-radius:7px;padding:7px 10px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
-.stat,.panel{background:#111d31;border:1px solid #263650;border-radius:13px;padding:20px}
-.stat p{color:#91a0b6;font-size:13px;margin:0 0 12px}
-.stat strong{font-size:27px}
-.panel{margin-bottom:20px}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
-.panel h2{font-size:17px;margin:0}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #263650;font-size:13px}
-th{color:#8e9eb5;font-weight:500}
-td{color:#e0e8f4}
-.actions{display:flex;gap:7px}
-.small{font-size:12px;padding:7px 10px}
-input,select{background:#0b1526;border:1px solid #33445e;color:white;border-radius:8px;padding:11px;width:100%;outline:none}
-input:focus,select:focus{border-color:#438cff}
-.search{max-width:260px}
-.modal{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:18px;z-index:10}
-.modal.show{display:flex}
-.modal-box{width:100%;max-width:430px;background:#142137;border:1px solid #34445e;border-radius:14px;padding:23px}
-.modal-box h2{margin:0 0 18px}
-.field{margin:13px 0}
-.field label{display:block;font-size:12px;color:#9cabc0;margin-bottom:7px}
-.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
-.empty{color:#8190a6;text-align:center;padding:25px}
-.status{color:#8fc5ff;background:#183458;padding:5px 9px;border-radius:20px;font-size:11px}
-#message{margin:0 0 15px;color:#fbbf69;font-size:13px}
-.mobile-menu{display:none}
-@media(max-width:800px){
- .sidebar{width:190px;padding:18px 10px}
- .main{padding:20px 14px}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root {
+  --bg:#0b1120;
+  --panel:#111b2e;
+  --panel2:#152238;
+  --border:#23334d;
+  --blue:#3985ff;
+  --text:#f2f6ff;
+  --muted:#91a0b8;
+  --green:#36c995;
+  --red:#ff6b78;
 }
-@media(max-width:560px){
- .layout{display:block}
- .sidebar{width:100%;padding:12px 14px;border-right:0;border-bottom:1px solid #26344b}
- .logo{margin:5px 8px 12px}
- .nav-title{display:none}
- .nav{display:flex;overflow-x:auto;gap:5px}
- .nav button{white-space:nowrap;width:auto;padding:10px}
- .main{padding:20px 13px}
- .top{align-items:flex-start}
- h1{font-size:22px}
- .stats{gap:9px}
- .stat{padding:14px}
- .stat strong{font-size:22px}
- .panel{padding:14px}
- .panel-head{align-items:flex-start;flex-wrap:wrap}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.app { display:flex; min-height:100vh; }
+.sidebar {
+  width:245px;
+  background:#0e1728;
+  border-right:1px solid var(--border);
+  padding:25px 16px;
+  flex-shrink:0;
+}
+.logo {
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1px;
+  margin:5px 10px 38px;
+}
+.logo span { color:var(--blue); }
+.nav-label {
+  color:#71829d;
+  font-size:11px;
+  letter-spacing:1.5px;
+  margin:24px 12px 10px;
+}
+.nav button {
+  display:flex;
+  width:100%;
+  padding:13px 14px;
+  margin:5px 0;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:9px;
+  text-align:left;
+  gap:12px;
+}
+.nav button:hover,.nav button.active {
+  color:white;
+  background:#1a2b47;
+}
+.nav button.active { border-left:3px solid var(--blue); }
+.sidebar-bottom {
+  margin-top:45px;
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+.main { flex:1; min-width:0; }
+.topbar {
+  min-height:76px;
+  padding:18px 30px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.topbar h2 { margin:0; font-size:20px; }
+.topbar p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.user-info { color:var(--muted); font-size:13px; }
+.content { padding:28px 30px; }
+.page { display:none; }
+.page.active { display:block; }
+.page-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
+}
+.page-heading h1 { font-size:24px; margin:0; }
+.page-heading p { color:var(--muted); margin:7px 0 0; font-size:13px; }
+.btn {
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:11px 16px;
+  border-radius:8px;
+  font-weight:600;
+}
+.btn:hover { filter:brightness(1.12); }
+.btn.secondary {
+  background:#1b2a42;
+  border:1px solid var(--border);
+}
+.btn.danger { background:#542b3a; }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:20px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
+  min-width:0;
+}
+.stat-title { color:var(--muted); font-size:13px; }
+.stat-value { font-size:27px; font-weight:750; margin:13px 0 7px; }
+.stat-note { color:var(--green); font-size:12px; }
+.charts {
+  display:grid;
+  grid-template-columns:1.6fr 1fr;
+  gap:17px;
+  margin-bottom:20px;
+}
+.card-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+.card-heading h3 { font-size:15px; margin:0; }
+.card-heading span { color:var(--muted); font-size:12px; }
+.chart-wrap { height:260px; position:relative; }
+.table-card { overflow:hidden; }
+.table-tools {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:15px;
+}
+.search {
+  background:#0c1628;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  padding:11px 13px;
+  width:min(100%,300px);
+  outline:none;
+}
+table { width:100%; border-collapse:collapse; min-width:560px; }
+th {
+  text-align:left;
+  color:#8292ad;
+  font-size:11px;
+  font-weight:600;
+  padding:13px 12px;
+  border-bottom:1px solid var(--border);
+}
+td {
+  padding:15px 12px;
+  border-bottom:1px solid #1d2b40;
+  font-size:13px;
+}
+td small { color:var(--muted); }
+.table-scroll { overflow-x:auto; }
+.status {
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:11px;
+  background:#1c3550;
+  color:#8bbcff;
+}
+.status.completed { background:#153b34; color:#55d7a8; }
+.status.cancelled { background:#43232d; color:#ff8791; }
+.actions { display:flex; gap:7px; }
+.action {
+  border:1px solid var(--border);
+  color:#cbd8ed;
+  background:#17253a;
+  padding:6px 9px;
+  border-radius:6px;
+  font-size:11px;
+}
+.empty { color:var(--muted); text-align:center; padding:28px; }
+.loading { color:var(--muted); padding:25px; text-align:center; }
+@media(max-width:950px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .charts { grid-template-columns:1fr; }
+}
+@media(max-width:650px) {
+  .app { display:block; }
+  .sidebar { width:100%; padding:12px; border-right:0; border-bottom:1px solid var(--border); }
+  .logo { margin:5px 8px 12px; }
+  .nav-label,.sidebar-bottom { display:none; }
+  .nav { display:flex; overflow-x:auto; gap:5px; }
+  .nav button { width:auto; flex-shrink:0; padding:10px 12px; font-size:12px; }
+  .topbar { padding:15px; }
+  .content { padding:18px 14px; }
+  .stats { gap:10px; }
+  .card { padding:15px; }
+  .stat-value { font-size:22px; }
+  .page-heading { align-items:flex-start; }
 }
 </style>
 </head>
+
 <body>
-<div class="layout">
+<div class="app">
+
 <aside class="sidebar">
- <div class="logo">nexora<span>.</span></div>
- <div class="nav-title">WORKSPACE</div>
- <nav class="nav">
-  <button class="active" data-page="overview">◫ Overview</button>
-  <button data-page="customers">♙ Customers</button>
-  <button data-page="products">▦ Products</button>
-  <button data-page="orders">▤ Orders</button>
-  <button data-page="analytics">▥ Analytics</button>
- </nav>
- <div class="nav-title">ACCOUNT</div>
- <nav class="nav">
-  <button id="logoutBtn">↪ Log out</button>
- </nav>
+  <div class="logo">nexora<span>.</span></div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="overview" onclick="openView('overview',this)">▦ Overview</button>
+    <button data-page="customers" onclick="openView('customers',this)">♙ Customers</button>
+    <button data-page="products" onclick="openView('products',this)">◇ Products</button>
+    <button data-page="orders" onclick="openView('orders',this)">▤ Orders</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="btn secondary" style="width:100%" onclick="logout()">↪ Sign out</button>
+  </div>
 </aside>
 
 <main class="main">
- <div class="top">
-  <div>
-   <h1 id="pageTitle">Overview</h1>
-   <p class="muted">Welcome to your Nexora workspace.</p>
-  </div>
-  <button class="primary" id="topAdd">+ Add new</button>
- </div>
- <div id="message"></div>
- <section id="overviewPage">
-  <div class="stats">
-   <div class="stat"><p>Total customers</p><strong id="customerCount">0</strong></div>
-   <div class="stat"><p>Total products</p><strong id="productCount">0</strong></div>
-   <div class="stat"><p>Total orders</p><strong id="orderCount">0</strong></div>
-   <div class="stat"><p>Total sales</p><strong id="salesCount">Rs. 0</strong></div>
-  </div>
-  <div class="panel">
-   <div class="panel-head"><h2>Recent orders</h2><button class="secondary small" data-page="orders">View all</button></div>
-   <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
-  </div>
- </section>
+  <header class="topbar">
+    <div>
+      <h2 id="topTitle">Overview</h2>
+      <p>Your business at a glance</p>
+    </div>
+    <div class="user-info" id="userEmail">Loading account...</div>
+  </header>
 
- <section id="customersPage" hidden>
-  <div class="panel">
-   <div class="panel-head"><h2>Customers</h2><input class="search" id="customerSearch" placeholder="Search customers..."><button class="primary" data-add="customers">+ Add customer</button></div>
-   <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody id="customersTable"></tbody></table></div>
-  </div>
- </section>
+  <div class="content">
 
- <section id="productsPage" hidden>
-  <div class="panel">
-   <div class="panel-head"><h2>Products</h2><input class="search" id="productSearch" placeholder="Search products..."><button class="primary" data-add="products">+ Add product</button></div>
-   <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
-  </div>
- </section>
+    <section class="page active" id="overview">
+      <div class="page-heading">
+        <div>
+          <h1>Business Overview</h1>
+          <p>Track your business performance and activity.</p>
+        </div>
+      </div>
 
- <section id="ordersPage" hidden>
-  <div class="panel">
-   <div class="panel-head"><h2>Orders</h2><input class="search" id="orderSearch" placeholder="Search orders..."><button class="primary" data-add="orders">+ Add order</button></div>
-   <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
-  </div>
- </section>
+      <div class="stats">
+        <div class="card">
+          <div class="stat-title">Total Revenue</div>
+          <div class="stat-value" id="totalRevenue">Rs. 0</div>
+          <div class="stat-note">From your orders</div>
+        </div>
+        <div class="card">
+          <div class="stat-title">Total Orders</div>
+          <div class="stat-value" id="totalOrders">0</div>
+          <div class="stat-note">All recorded orders</div>
+        </div>
+        <div class="card">
+          <div class="stat-title">Total Customers</div>
+          <div class="stat-value" id="totalCustomers">0</div>
+          <div class="stat-note">Your customer list</div>
+        </div>
+        <div class="card">
+          <div class="stat-title">Total Products</div>
+          <div class="stat-value" id="totalProducts">0</div>
+          <div class="stat-note">Your product catalogue</div>
+        </div>
+      </div>
 
- <section id="analyticsPage" hidden>
-  <div class="stats">
-   <div class="stat"><p>Total sales</p><strong id="analyticsSales">Rs. 0</strong></div>
-   <div class="stat"><p>Orders</p><strong id="analyticsOrders">0</strong></div>
-   <div class="stat"><p>Customers</p><strong id="analyticsCustomers">0</strong></div>
-   <div class="stat"><p>Products</p><strong id="analyticsProducts">0</strong></div>
+      <div class="charts">
+        <div class="card">
+          <div class="card-heading">
+            <h3>Revenue Growth</h3>
+            <span>Last 6 months</span>
+          </div>
+          <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-heading">
+            <h3>Order Status</h3>
+            <span>All orders</span>
+          </div>
+          <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-heading">
+          <h3>Recent Orders</h3>
+          <button class="btn secondary" onclick="openView('orders')">View all</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recentOrders"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="customers">
+      <div class="page-heading">
+        <div><h1>Customers</h1><p>Manage your customer information.</p></div>
+        <button class="btn" onclick="addRecord('customers')">+ Add Customer</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-tools"><input class="search" placeholder="Search customers..." oninput="filterTable('customerTable',this.value)"></div>
+        <div class="table-scroll">
+          <table id="customerTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+            <tbody id="customerRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="products">
+      <div class="page-heading">
+        <div><h1>Products</h1><p>Manage your products and inventory.</p></div>
+        <button class="btn" onclick="addRecord('products')">+ Add Product</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-tools"><input class="search" placeholder="Search products..." oninput="filterTable('productTable',this.value)"></div>
+        <div class="table-scroll">
+          <table id="productTable">
+            <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="productRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="orders">
+      <div class="page-heading">
+        <div><h1>Orders</h1><p>Track and manage your business orders.</p></div>
+        <button class="btn" onclick="addRecord('orders')">+ Add Order</button>
+      </div>
+      <div class="card table-card">
+        <div class="table-tools"><input class="search" placeholder="Search orders..." oninput="filterTable('orderTable',this.value)"></div>
+        <div class="table-scroll">
+          <table id="orderTable">
+            <thead><tr><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </div>
-  <div class="panel"><h2>Business summary</h2><p class="muted">Your business totals update when your records change.</p></div>
- </section>
 </main>
-</div>
-
-<div class="modal" id="modal">
- <div class="modal-box">
-  <h2 id="modalTitle">Add record</h2>
-  <form id="recordForm">
-   <div id="formFields"></div>
-   <div class="modal-actions">
-    <button type="button" class="secondary" id="cancelBtn">Cancel</button>
-    <button type="submit" class="primary" id="saveBtn">Save</button>
-   </div>
-  </form>
- </div>
 </div>
 
 <script>
 const SUPABASE_URL = "https://qqxwvwnnpxumswokimhi.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
 let currentUser = null;
 let customers = [];
 let products = [];
 let orders = [];
-let activeTable = "";
-let editingId = null;
+let revenueChart = null;
+let statusChart = null;
 
-const $ = id => document.getElementById(id);
-
-function safe(value) {
- return String(value ?? "").replace(/[&<>"']/g, ch => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[ch]));
-}
-
-function message(text) {
- $("message").textContent = text || "";
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[char]);
 }
 
 function money(value) {
- return "Rs. " + Number(value || 0).toLocaleString("en-IN");
+  return "Rs. " + Number(value || 0).toLocaleString("en-IN");
 }
 
-function emptyRow(columns, text) {
- return `<tr><td colspan="${columns}" class="empty">${text}</td></tr>`;
+function dateText(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
 }
 
-async function start() {
- try {
-  const {data,error} = await db.auth.getSession();
-  if (error) throw error;
-  currentUser = data.session?.user;
-  if (!currentUser) {
-   message("Please log in first. Redirecting...");
-   setTimeout(() => location.href = "auth.html", 1200);
-   return;
+function showError(error) {
+  console.error(error);
+  alert(error.message || "Something went wrong. Please try again.");
+}
+
+async function startDashboard() {
+  try {
+    const { data, error } = await db.auth.getUser();
+    if (error) throw error;
+
+    if (!data.user) {
+      location.href = "auth.html";
+      return;
+    }
+
+    currentUser = data.user;
+    document.getElementById("userEmail").textContent =
+      currentUser.email || "Your account";
+
+    await loadAll();
+  } catch (error) {
+    showError(error);
   }
-  await loadAll();
- } catch (error) {
-  message("Connection error: " + error.message);
- }
 }
 
 async function loadAll() {
- const results = await Promise.all([
-  db.from("customers").select("*").order("created_at",{ascending:false}),
-  db.from("products").select("*").order("created_at",{ascending:false}),
-  db.from("orders").select("*").order("created_at",{ascending:false})
- ]);
+  const tables = ["customers","products","orders"];
+  const results = await Promise.all(
+    tables.map(table =>
+      db.from(table).select("*").order("created_at",{ascending:false})
+    )
+  );
 
- if (results.some(r => r.error)) {
-  message("Could not load records: " + results.find(r => r.error).error.message);
-  return;
- }
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].error) throw results[i].error;
+  }
 
- customers = results[0].data || [];
- products = results[1].data || [];
- orders = results[2].data || [];
- renderAll();
- message("");
+  customers = results[0].data || [];
+  products = results[1].data || [];
+  orders = results[2].data || [];
+
+  renderAll();
 }
 
 function renderAll() {
- const sales = orders.reduce((sum,o)=>sum+Number(o.total||0),0);
- $("customerCount").textContent = customers.length;
- $("productCount").textContent = products.length;
- $("orderCount").textContent = orders.length;
- $("salesCount").textContent = money(sales);
- $("analyticsSales").textContent = money(sales);
- $("analyticsOrders").textContent = orders.length;
- $("analyticsCustomers").textContent = customers.length;
- $("analyticsProducts").textContent = products.length;
-
- $("customersTable").innerHTML = customers.map(c=>`
-  <tr><td>${safe(c.name)}</td><td>${safe(c.email)}</td><td>${safe(c.phone)}</td>
-  <td>${actions("customers",c.id)}</td></tr>`).join("") || emptyRow(4,"No customers yet.");
-
- $("productsTable").innerHTML = products.map(p=>`
-  <tr><td>${safe(p.name)}</td><td>${money(p.price)}</td><td>${safe(p.stock)}</td>
-  <td>${actions("products",p.id)}</td></tr>`).join("") || emptyRow(4,"No products yet.");
-
- $("ordersTable").innerHTML = orders.map(o=>`
-  <tr><td>${safe(o.customer_name)}</td><td>${money(o.total)}</td>
-  <td><span class="status">${safe(o.status)}</span></td>
-  <td>${actions("orders",o.id)}</td></tr>`).join("") || emptyRow(4,"No orders yet.");
-
- $("recentOrders").innerHTML = orders.slice(0,5).map(o=>`
-  <tr><td>${safe(o.customer_name)}</td><td>${money(o.total)}</td>
-  <td><span class="status">${safe(o.status)}</span></td>
-  <td>${o.created_at ? new Date(o.created_at).toLocaleDateString() : "—"}</td></tr>`
- ).join("") || emptyRow(4,"No orders yet.");
+  renderStats();
+  renderCustomers();
+  renderProducts();
+  renderOrders();
+  renderRecentOrders();
+  renderCharts();
 }
 
-function actions(table,id) {
- return `<div class="actions">
-  <button class="secondary small" data-action="edit" data-table="${table}" data-id="${safe(id)}">Edit</button>
-  <button class="danger small" data-action="delete" data-table="${table}" data-id="${safe(id)}">Delete</button>
- </div>`;
+function renderStats() {
+  const revenue = orders.reduce((sum,order) =>
+    sum + Number(order.total || 0),0);
+
+  document.getElementById("totalRevenue").textContent = money(revenue);
+  document.getElementById("totalOrders").textContent = orders.length;
+  document.getElementById("totalCustomers").textContent = customers.length;
+  document.getElementById("totalProducts").textContent = products.length;
 }
 
-function showPage(page) {
- const pages = ["overview","customers","products","orders","analytics"];
- pages.forEach(name => $(name+"Page").hidden = name !== page);
- document.querySelectorAll("[data-page]").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.page === page);
- });
- $("pageTitle").textContent = page.charAt(0).toUpperCase()+page.slice(1);
- $("topAdd").style.display = page === "overview" || page === "analytics" ? "none" : "block";
+function statusClass(status) {
+  const value = String(status || "pending").toLowerCase();
+  if (value === "completed" || value === "delivered") return "completed";
+  if (value === "cancelled" || value === "canceled") return "cancelled";
+  return "";
 }
 
-function openForm(table,id=null) {
- activeTable = table;
- editingId = id;
- const records = {customers,products,orders};
- const record = id ? records[table].find(item=>String(item.id)===String(id)) : null;
- const fields = {
-  customers:[
-   ["name","Customer name","text"],
-   ["email","Email address","email"],
-   ["phone","Phone number","text"]
-  ],
-  products:[
-   ["name","Product name","text"],
-   ["price","Price","number"],
-   ["stock","Stock quantity","number"]
-  ],
-  orders:[
-   ["customer_name","Customer name","text"],
-   ["total","Order total","number"],
-   ["status","Order status","text"]
-  ]
- };
- $("modalTitle").textContent = (id ? "Edit " : "Add ") + table.slice(0,-1);
- $("formFields").innerHTML = fields[table].map(([key,label,type])=>`
-  <div class="field"><label>${label}</label>
-  <input name="${key}" type="${type}" ${type==="number"?'min="0" step="any"':''}
-  value="${safe(record?.[key] ?? (key==="status"?"Pending":""))}" required></div>
- `).join("");
- $("modal").classList.add("show");
+function statusBadge(status) {
+  const value = status || "Pending";
+  return `<span class="status ${statusClass(value)}">${escapeHTML(value)}</span>`;
 }
 
-function closeForm() {
- $("modal").classList.remove("show");
- $("recordForm").reset();
- editingId = null;
+function renderCustomers() {
+  const body = document.getElementById("customerRows");
+  body.innerHTML = customers.length ? customers.map(item => `
+    <tr>
+      <td>${escapeHTML(item.name)}</td>
+      <td>${escapeHTML(item.email || "—")}</td>
+      <td>${escapeHTML(item.phone || "—")}</td>
+      <td><div class="actions">
+        <button class="action" onclick="editRecord('customers','${item.id}')">Edit</button>
+        <button class="action" onclick="deleteRecord('customers','${item.id}')">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">No customers yet.</td></tr>`;
 }
 
-async function saveRecord(event) {
- event.preventDefault();
- const formData = new FormData($("recordForm"));
- const record = Object.fromEntries(formData.entries());
+function renderProducts() {
+  const body = document.getElementById("productRows");
+  body.innerHTML = products.length ? products.map(item => `
+    <tr>
+      <td>${escapeHTML(item.name)}</td>
+      <td>${money(item.price)}</td>
+      <td>${escapeHTML(item.stock ?? 0)}</td>
+      <td><div class="actions">
+        <button class="action" onclick="editRecord('products','${item.id}')">Edit</button>
+        <button class="action" onclick="deleteRecord('products','${item.id}')">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">No products yet.</td></tr>`;
+}
 
- if (activeTable === "products") {
-  record.price = Number(record.price);
-  record.stock = Number(record.stock);
- }
- if (activeTable === "orders") record.total = Number(record.total);
- record.user_id = currentUser.id;
+function renderOrders() {
+  const body = document.getElementById("orderRows");
+  body.innerHTML = orders.length ? orders.map(item => `
+    <tr>
+      <td>${escapeHTML(item.customer_name)}</td>
+      <td>${money(item.total)}</td>
+      <td>${statusBadge(item.status)}</td>
+      <td>${dateText(item.created_at)}</td>
+      <td><div class="actions">
+        <button class="action" onclick="editRecord('orders','${item.id}')">Edit</button>
+        <button class="action" onclick="deleteRecord('orders','${item.id}')">Delete</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="5" class="empty">No orders yet.</td></tr>`;
+}
 
- $("saveBtn").disabled = true;
- $("saveBtn").textContent = "Saving...";
+function renderRecentOrders() {
+  const body = document.getElementById("recentOrders");
+  body.innerHTML = orders.slice(0,5).length ? orders.slice(0,5).map(item => `
+    <tr>
+      <td>${escapeHTML(item.customer_name)}</td>
+      <td>${money(item.total)}</td>
+      <td>${statusBadge(item.status)}</td>
+      <td>${dateText(item.created_at)}</td>
+    </tr>`).join("") : `<tr><td colspan="4" class="empty">No orders yet.</td></tr>`;
+}
 
- try {
-  let result;
-  if (editingId) {
-   delete record.user_id;
-   result = await db.from(activeTable).update(record).eq("id",editingId).eq("user_id",currentUser.id);
-  } else {
-   result = await db.from(activeTable).insert(record);
+function renderCharts() {
+  if (!window.Chart) return;
+
+  const months = [];
+  const revenue = [];
+  const now = new Date();
+
+  for (let i = 5; i >= 0; i--) {
+    const date = new Date(now.getFullYear(),now.getMonth()-i,1);
+    months.push(date.toLocaleString("en",{month:"short"}));
+    revenue.push(orders.reduce((sum,order) => {
+      const orderDate = new Date(order.created_at);
+      return orderDate.getFullYear() === date.getFullYear() &&
+        orderDate.getMonth() === date.getMonth()
+        ? sum + Number(order.total || 0) : sum;
+    },0));
   }
-  if (result.error) throw result.error;
-  closeForm();
-  await loadAll();
- } catch(error) {
-  message("Save failed: " + error.message);
- } finally {
-  $("saveBtn").disabled = false;
-  $("saveBtn").textContent = "Save";
- }
+
+  const lineCanvas = document.getElementById("revenueChart");
+  const doughnutCanvas = document.getElementById("statusChart");
+
+  if (revenueChart) revenueChart.destroy();
+  if (statusChart) statusChart.destroy();
+
+  revenueChart = new Chart(lineCanvas,{
+    type:"line",
+    data:{
+      labels:months,
+      datasets:[{
+        label:"Revenue",
+        data:revenue,
+        borderColor:"#3985ff",
+        backgroundColor:"rgba(57,133,255,.13)",
+        fill:true,
+        tension:.4,
+        borderWidth:2,
+        pointRadius:4
+      }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:"#91a0b8"}},
+        y:{beginAtZero:true,grid:{color:"#23334d"},ticks:{color:"#91a0b8"}}
+      }
+    }
+  });
+
+  const completed = orders.filter(o =>
+    ["completed","delivered"].includes(String(o.status || "").toLowerCase())
+  ).length;
+  const cancelled = orders.filter(o =>
+    ["cancelled","canceled"].includes(String(o.status || "").toLowerCase())
+  ).length;
+  const pending = orders.length - completed - cancelled;
+
+  statusChart = new Chart(doughnutCanvas,{
+    type:"doughnut",
+    data:{
+      labels:["Completed","Pending","Cancelled"],
+      datasets:[{
+        data:[completed,pending,cancelled],
+        backgroundColor:["#36c995","#3985ff","#ff6b78"],
+        borderColor:"#111b2e",
+        borderWidth:4
+      }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      cutout:"70%",
+      plugins:{
+        legend:{position:"bottom",labels:{color:"#cbd8ed",padding:18}}
+      }
+    }
+  });
 }
 
-async function deleteRecord(table,id) {
- if (!confirm("Delete this record permanently?")) return;
- const {error} = await db.from(table).delete().eq("id",id).eq("user_id",currentUser.id);
- if (error) {
-  message("Delete failed: " + error.message);
-  return;
- }
- await loadAll();
-}
+window.addRecord = async function(table) {
+  try {
+    let record = {};
 
-document.addEventListener("click",event=>{
- const pageButton = event.target.closest("[data-page]");
- if (pageButton) {
-  showPage(pageButton.dataset.page);
-  return;
- }
+    if (table === "customers") {
+      const name = prompt("Customer name:");
+      if (name === null || !name.trim()) return;
+      const email = prompt("Customer email (optional):") || "";
+      const phone = prompt("Customer phone (optional):") || "";
+      record = {name:name.trim(),email,phone};
+    }
 
- const addButton = event.target.closest("[data-add]");
- if (addButton) {
-  openForm(addButton.dataset.add);
-  return;
- }
+    if (table === "products") {
+      const name = prompt("Product name:");
+      if (name === null || !name.trim()) return;
+      const price = prompt("Product price:");
+      if (price === null || price.trim() === "" || !Number.isFinite(Number(price))) {
+        alert("Enter a valid price.");
+        return;
+      }
+      const stock = prompt("Product stock:", "0");
+      if (stock === null || !Number.isInteger(Number(stock)) || Number(stock) < 0) {
+        alert("Enter a valid stock number.");
+        return;
+      }
+      record = {name:name.trim(),price:Number(price),stock:Number(stock)};
+    }
 
- const actionButton = event.target.closest("[data-action]");
- if (actionButton) {
-  const table = actionButton.dataset.table;
-  const id = actionButton.dataset.id;
-  if (actionButton.dataset.action === "edit") openForm(table,id);
-  if (actionButton.dataset.action === "delete") deleteRecord(table,id);
- }
-});
+    if (table === "orders") {
+      const customer = prompt("Customer name:");
+      if (customer === null || !customer.trim()) return;
+      const total = prompt("Order total:");
+      if (total === null || total.trim() === "" || !Number.isFinite(Number(total))) {
+        alert("Enter a valid total.");
+        return;
+      }
+      const status = prompt("Status: Pending, Completed, or Cancelled","Pending");
+      if (status === null) return;
+      record = {customer_name:customer.trim(),total:Number(total),status:status.trim()};
+    }
 
-$("topAdd").addEventListener("click",()=>{
- const page = $("pageTitle").textContent.toLowerCase();
- if (["customers","products","orders"].includes(page)) openForm(page);
-});
+    record.user_id = currentUser.id;
+    const {error} = await db.from(table).insert(record);
+    if (error) throw error;
 
-$("cancelBtn").addEventListener("click",closeForm);
-$("recordForm").addEventListener("submit",saveRecord);
+    await loadAll();
+    alert("Saved successfully.");
+  } catch (error) {
+    showError(error);
+  }
+};
 
-$("modal").addEventListener("click",event=>{
- if (event.target === $("modal")) closeForm();
-});
+window.editRecord = async function(table,id) {
+  try {
+    const collection = {customers,products,orders}[table];
+    const item = collection.find(row => String(row.id) === String(id));
+    if (!item) return alert("Record not found.");
 
-function setupSearch(inputId,table,render) {
- $(inputId).addEventListener("input",event=>{
-  const query = event.target.value.toLowerCase();
-  const filtered = table().filter(item =>
-   Object.values(item).some(value=>String(value ?? "").toLowerCase().includes(query))
-  );
-  render(filtered);
- });
-}
+    let changes = {};
 
-setupSearch("customerSearch",()=>customers,filtered=>{
- $("customersTable").innerHTML = filtered.map(c=>`
-  <tr><td>${safe(c.name)}</td><td>${safe(c.email)}</td><td>${safe(c.phone)}</td>
-  <td>${actions("customers",c.id)}</td></tr>`).join("") || emptyRow(4,"No matching customers.");
-});
+    if (table === "customers") {
+      const name = prompt("Customer name:",item.name || "");
+      if (name === null || !name.trim()) return;
+      const email = prompt("Customer email:",item.email || "");
+      if (email === null) return;
+      const phone = prompt("Customer phone:",item.phone || "");
+      if (phone === null) return;
+      changes = {name:name.trim(),email,phone};
+    }
 
-setupSearch("productSearch",()=>products,filtered=>{
- $("productsTable").innerHTML = filtered.map(p=>`
-  <tr><td>${safe(p.name)}</td><td>${money(p.price)}</td><td>${safe(p.stock)}</td>
-  <td>${actions("products",p.id)}</td></tr>`).join("") || emptyRow(4,"No matching products.");
-});
-
-setupSearch("orderSearch",()=>orders,filtered=>{
- $("ordersTable").innerHTML = filtered.map(o=>`
-  <tr><td>${safe(o.customer_name)}</td><td>${money(o.total)}</td>
-  <td><span class="status">${safe(o.status)}</span></td>
-  <td>${actions("orders",o.id)}</td></tr>`).join("") || emptyRow(4,"No matching orders.");
-});
-
-$("logoutBtn").addEventListener("click",async()=>{
- const {error} = await db.auth.signOut();
- if (error) {
-  message("Logout failed: "+error.message);
-  return;
- }
- location.href = "auth.html";
-});
-
-start();
-</script>
-</body>
-                                                                                                                                                                  </html>
-                                                                                                                                                                  
+    if (table === "products") {
