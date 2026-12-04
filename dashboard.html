@@ -227,8 +227,8 @@ function render() {
         <td>${safe(o.customer)}</td>
         <td>Rs. ${o.amount.toLocaleString()}</td>
         <td>${safe(o.status)}</td>
-        <td><button onclick="deleteRecord('orders', ${Number(String(o.id).replace('NX-', ''))})">Delete</button></td>
-      </tr>
+        <button onclick="editRecord('orders', ${Number(String(o.id).replace('NX-', ''))}, '${safe(o.customer)}', '${o.amount}')">Edit</button>
+<button onclick="deleteRecord('orders', ${Number(String(o.id).replace('NX-', ''))})">Delete</button>
     `).join("") || '<tr><td colspan="5">No orders yet.</td></tr>';
 
   document.getElementById("recentOrders").innerHTML =
@@ -254,8 +254,8 @@ function render() {
       <tr>
         <td>${safe(p.name)}</td>
         <td>Rs. ${p.price.toLocaleString()}</td>
-        <td><button onclick="deleteRecord('products', ${p.id})">Delete</button></td>
-      </tr>
+        <button onclick="editRecord('products', ${p.id}, '${safe(p.name)}', '${p.price}')">Edit</button>
+<button onclick="deleteRecord('products', ${p.id})">Delete</button>
     `).join("") || '<tr><td colspan="3">No products yet.</td></tr>';
 }
   window.deleteRecord = async function(table, id) {
