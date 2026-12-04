@@ -8,48 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </style>
-  /* NEXORA OVERVIEW POLISH */
-.card {
-  background: linear-gradient(145deg, #142139, #101a2d);
-  border: 1px solid #293c59;
-  border-radius: 15px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.14);
-  transition: border-color .2s, transform .2s;
-}
-
-.card:hover {
-  border-color: #3985ff;
-  transform: translateY(-2px);
-}
-
-.stat-value {
-  font-size: 30px;
-  letter-spacing: -.8px;
-}
-
-.stat-title {
-  font-weight: 600;
-  letter-spacing: .2px;
-}
-
-.page-heading h1 {
-  font-size: 27px;
-  letter-spacing: -.7px;
-}
-
-.card-heading h3 {
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.btn {
-  box-shadow: 0 4px 14px rgba(57,133,255,.18);
-}
-
-.status {
-  font-weight: 600;
-}
-<style>
 :root{--bg:#0b1120;--panel:#111b2e;--border:#23334d;--blue:#3985ff;--text:#f2f6ff;--muted:#91a0b8;--green:#36c995;--red:#ff6b78}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
@@ -103,6 +61,47 @@ td{padding:15px 12px;border-bottom:1px solid #1d2b40;font-size:13px}
 @media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
 @media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--border)}.logo{margin:5px 8px 12px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px}.nav button{width:auto;flex-shrink:0;padding:10px 12px;font-size:12px}.topbar{padding:15px}.content{padding:18px 14px}.stats{gap:10px}.card{padding:15px}}
 </style>
+  * NEXORA OVERVIEW POLISH */
+.card {
+  background: linear-gradient(145deg, #142139, #101a2d);
+  border: 1px solid #293c59;
+  border-radius: 15px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14);
+  transition: border-color .2s, transform .2s;
+}
+
+.card:hover {
+  border-color: #3985ff;
+  transform: translateY(-2px);
+}
+
+.stat-value {
+  font-size: 30px;
+  letter-spacing: -.8px;
+}
+
+.stat-title {
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+
+.page-heading h1 {
+  font-size: 27px;
+  letter-spacing: -.7px;
+}
+
+.card-heading h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn {
+  box-shadow: 0 4px 14px rgba(57,133,255,.18);
+}
+
+.status {
+  font-weight: 600;
+}
 </head>
 <body>
 <div class="app">
