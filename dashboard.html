@@ -274,7 +274,52 @@ function render() {
 
   await loadData();
 };
-  
+  window.editRecord = async function(table, id, name, value) {
+  let updates = {};
+
+  if (table === "customers") {
+    const newName = prompt("Customer name:", name);
+    if (newName === null || !newName.trim()) return;
+
+    const email = prompt("Customer email:", value || "");
+    if (email === null) return;
+
+    updates = { name: newName.trim(), email: email.trim() };
+  }
+
+  if (table === "products") {
+    const newName = prompt("Product name:", name);
+    if (newName === null || !newName.trim()) return;
+
+    const price = Number(prompt("Product price:", value));
+    if (!Number.isFinite(price) || price <= 0) return;
+
+    updates = { name: newName.trim(), price };
+  }
+
+  if (table === "orders") {
+    const customer = prompt("Customer name:", name);
+    if (customer === null || !customer.trim()) return;
+
+    const total = Number(prompt("Order amount:", value));
+    if (!Number.isFinite(total) || total <= 0) return;
+
+    updates = { customer_name: customer.trim(), total };
+  }
+
+  const { error } = await db.from(table)
+    .update(updates)
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadData();
+  alert("Updated successfully!");
+};
 async function loadData() {
   const [c, p, o] = await Promise.all([
     db.from("customers").select("*").order("created_at", { ascending: false }),
