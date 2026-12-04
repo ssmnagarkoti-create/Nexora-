@@ -248,7 +248,13 @@ function render() {
     `).join("") || '<tr><td colspan="3">No orders yet.</td></tr>';
 
   document.getElementById("customersTable").innerHTML =
-    customers.map(c => `
+    const search = document.getElementById("customerSearch")?.value.toLowerCase() || "";
+
+const filteredCustomers = customers.filter(c =>
+  (c.name || "").toLowerCase().includes(search) ||
+  (c.email || "").toLowerCase().includes(search)
+);
+    filtered.map(c => `
       <tr>
         <td>${safe(c.name)}</td>
         <td>${safe(c.email || "—")}</td>
