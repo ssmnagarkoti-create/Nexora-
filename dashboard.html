@@ -5,385 +5,899 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexora | Business Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</style>
-:root{--bg:#0b1120;--panel:#111b2e;--border:#23334d;--blue:#3985ff;--text:#f2f6ff;--muted:#91a0b8;--green:#36c995;--red:#ff6b78}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-button,input{font:inherit}
-button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:240px;background:#0e1728;border-right:1px solid var(--border);padding:25px 16px;flex-shrink:0}
-.logo{font-size:25px;font-weight:800;margin:5px 10px 38px}
-.logo span{color:var(--blue)}
-.nav-label{color:#71829d;font-size:11px;letter-spacing:1.5px;margin:24px 12px 10px}
-.nav button{display:block;width:100%;padding:13px 14px;margin:5px 0;color:var(--muted);background:transparent;border:0;border-radius:9px;text-align:left}
-.nav button:hover,.nav button.active{color:white;background:#1a2b47}
-.nav button.active{border-left:3px solid var(--blue)}
-.sidebar-bottom{margin-top:45px;border-top:1px solid var(--border);padding-top:15px}
-.main{flex:1;min-width:0}
-.topbar{min-height:76px;padding:18px 30px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:15px}
-.topbar h2{margin:0;font-size:20px}
-.topbar p{margin:5px 0 0;color:var(--muted);font-size:12px}
-.user-info{color:var(--muted);font-size:13px}
-.content{padding:28px 30px}
-.page{display:none}
-.page.active{display:block}
-.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
-.page-heading h1{font-size:24px;margin:0}
-.page-heading p{color:var(--muted);margin:7px 0 0;font-size:13px}
-.btn{border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:8px;font-weight:600}
-.btn.secondary{background:#1b2a42;border:1px solid var(--border)}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
-.stat-title{color:var(--muted);font-size:13px}
-.stat-value{font-size:27px;font-weight:750;margin:13px 0 7px}
-.stat-note{color:var(--green);font-size:12px}
-.charts{display:grid;grid-template-columns:1.6fr 1fr;gap:17px;margin-bottom:20px}
-.card-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.card-heading h3{font-size:15px;margin:0}
-.card-heading span{color:var(--muted);font-size:12px}
-.chart-wrap{height:260px;position:relative}
-.table-card{overflow:hidden}
-.table-tools{margin-bottom:15px}
-.search{background:#0c1628;border:1px solid var(--border);color:white;border-radius:8px;padding:11px 13px;width:min(100%,300px);outline:none}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th{text-align:left;color:#8292ad;font-size:11px;padding:13px 12px;border-bottom:1px solid var(--border)}
-td{padding:15px 12px;border-bottom:1px solid #1d2b40;font-size:13px}
-.status{display:inline-block;border-radius:20px;padding:5px 10px;font-size:11px;background:#1c3550;color:#8bbcff}
-.status.completed{background:#153b34;color:#55d7a8}
-.status.cancelled{background:#43232d;color:#ff8791}
-.actions{display:flex;gap:7px}
-.action{border:1px solid var(--border);color:#cbd8ed;background:#17253a;padding:6px 9px;border-radius:6px;font-size:11px}
-.empty{color:var(--muted);text-align:center;padding:28px}
-.table-scroll{overflow-x:auto}
-@media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
-@media(max-width:650px){.app{display:block}.sidebar{width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--border)}.logo{margin:5px 8px 12px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px}.nav button{width:auto;flex-shrink:0;padding:10px 12px;font-size:12px}.topbar{padding:15px}.content{padding:18px 14px}.stats{gap:10px}.card{padding:15px}}
-</style>
-  * NEXORA OVERVIEW POLISH */
-.card {
-  background: linear-gradient(145deg, #142139, #101a2d);
-  border: 1px solid #293c59;
-  border-radius: 15px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.14);
-  transition: border-color .2s, transform .2s;
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#0b1120;
+  --panel:#111b2e;
+  --border:#293c59;
+  --blue:#3985ff;
+  --text:#f2f6ff;
+  --muted:#91a0b8;
+  --green:#36c995;
+  --red:#ff6b78;
 }
 
-.card:hover {
-  border-color: #3985ff;
-  transform: translateY(-2px);
+* {
+  box-sizing:border-box;
+  font-family:Inter,Arial,sans-serif;
 }
 
-.stat-value {
-  font-size: 30px;
-  letter-spacing: -.8px;
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
 }
 
-.stat-title {
-  font-weight: 600;
-  letter-spacing: .2px;
+button,input {font:inherit}
+button {cursor:pointer}
+
+.app {
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar {
+  width:240px;
+  background:#0e1728;
+  border-right:1px solid var(--border);
+  padding:25px 16px;
+  flex-shrink:0;
+}
+
+.logo {
+  font-size:25px;
+  font-weight:800;
+  margin:5px 10px 38px;
+}
+
+.logo span {color:var(--blue)}
+
+.nav-label {
+  color:#71829d;
+  font-size:11px;
+  letter-spacing:1.5px;
+  margin:24px 12px 10px;
+}
+
+.nav button {
+  display:block;
+  width:100%;
+  padding:13px 14px;
+  margin:5px 0;
+  color:var(--muted);
+  background:transparent;
+  border:0;
+  border-radius:9px;
+  text-align:left;
+}
+
+.nav button:hover,
+.nav button.active {
+  color:white;
+  background:#1a2b47;
+}
+
+.nav button.active {
+  border-left:3px solid var(--blue);
+}
+
+.sidebar-bottom {
+  margin-top:45px;
+  border-top:1px solid var(--border);
+  padding-top:15px;
+}
+
+.main {
+  flex:1;
+  min-width:0;
+}
+
+.topbar {
+  min-height:76px;
+  padding:18px 30px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.topbar h2 {
+  margin:0;
+  font-size:20px;
+}
+
+.topbar p {
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.user-info {
+  color:var(--muted);
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.content {padding:28px 30px}
+
+.page {display:none}
+.page.active {display:block}
+
+.page-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
 }
 
 .page-heading h1 {
-  font-size: 27px;
-  letter-spacing: -.7px;
+  font-size:27px;
+  margin:0;
+  letter-spacing:-.7px;
 }
 
-.card-heading h3 {
-  font-size: 15px;
-  font-weight: 700;
+.page-heading p {
+  color:var(--muted);
+  margin:7px 0 0;
+  font-size:13px;
 }
 
 .btn {
-  box-shadow: 0 4px 14px rgba(57,133,255,.18);
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:11px 16px;
+  border-radius:8px;
+  font-weight:600;
+  box-shadow:0 4px 14px rgba(57,133,255,.18);
+}
+
+.btn:hover {filter:brightness(1.12)}
+
+.btn.secondary {
+  background:#1b2a42;
+  border:1px solid var(--border);
+}
+
+.card {
+  background:linear-gradient(145deg,#142139,#101a2d);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:20px;
+  min-width:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);
+  transition:border-color .2s,transform .2s;
+}
+
+.card:hover {
+  border-color:var(--blue);
+  transform:translateY(-2px);
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:20px;
+}
+
+.stat-title {
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+}
+
+.stat-value {
+  font-size:30px;
+  font-weight:750;
+  margin:13px 0 7px;
+  letter-spacing:-.8px;
+  overflow-wrap:anywhere;
+}
+
+.stat-note {
+  color:var(--green);
+  font-size:12px;
+}
+
+.charts {
+  display:grid;
+  grid-template-columns:1.6fr 1fr;
+  gap:17px;
+  margin-bottom:20px;
+}
+
+.card-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.card-heading h3 {
+  font-size:15px;
+  margin:0;
+  font-weight:700;
+}
+
+.card-heading span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.chart-wrap {
+  height:260px;
+  position:relative;
+}
+
+.table-card {overflow:hidden}
+.table-tools {margin-bottom:15px}
+
+.search {
+  background:#0c1628;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  padding:11px 13px;
+  width:min(100%,300px);
+  outline:none;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:550px;
+}
+
+th {
+  text-align:left;
+  color:#8292ad;
+  font-size:11px;
+  padding:13px 12px;
+  border-bottom:1px solid var(--border);
+}
+
+td {
+  padding:15px 12px;
+  border-bottom:1px solid #1d2b40;
+  font-size:13px;
 }
 
 .status {
-  font-weight: 600;
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:11px;
+  background:#1c3550;
+  color:#8bbcff;
+  font-weight:600;
+}
+
+.status.completed {
+  background:#153b34;
+  color:#55d7a8;
+}
+
+.status.cancelled {
+  background:#43232d;
+  color:#ff8791;
+}
+
+.actions {
+  display:flex;
+  gap:7px;
+}
+
+.action {
+  border:1px solid var(--border);
+  color:#cbd8ed;
+  background:#17253a;
+  padding:6px 9px;
+  border-radius:6px;
+  font-size:11px;
+}
+
+.action:hover {
+  border-color:var(--blue);
+}
+
+.empty {
+  color:var(--muted);
+  text-align:center;
+  padding:28px;
+}
+
+.table-scroll {overflow-x:auto}
+
+@media(max-width:950px) {
+  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts {grid-template-columns:1fr}
+}
+
+@media(max-width:650px) {
+  .app {display:block}
+  .sidebar {
+    width:100%;
+    padding:12px;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+  .logo {margin:5px 8px 12px}
+  .nav-label,.sidebar-bottom {display:none}
+  .nav {
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+  .nav button {
+    width:auto;
+    flex-shrink:0;
+    padding:10px 12px;
+    font-size:12px;
+  }
+  .topbar {padding:15px}
+  .content {padding:18px 14px}
+  .stats {gap:10px}
+  .card {padding:15px}
+  .page-heading {align-items:flex-start}
+  .page-heading h1 {font-size:23px}
 }
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
 <aside class="sidebar">
-<div class="logo">nexora<span>.</span></div>
-<div class="nav-label">WORKSPACE</div>
-<nav class="nav">
-<button class="active" data-page="overview" onclick="openView('overview',this)">▦ Overview</button>
-<button data-page="customers" onclick="openView('customers',this)">♙ Customers</button>
-<button data-page="products" onclick="openView('products',this)">◇ Products</button>
-<button data-page="orders" onclick="openView('orders',this)">▤ Orders</button>
-</nav>
-<div class="sidebar-bottom"><button class="btn secondary" style="width:100%" onclick="logout()">↪ Sign out</button></div>
+  <div class="logo">nexora<span>.</span></div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <nav class="nav">
+    <button class="active" data-page="overview" onclick="openView('overview',this)">▦ Overview</button>
+    <button data-page="customers" onclick="openView('customers',this)">♙ Customers</button>
+    <button data-page="products" onclick="openView('products',this)">◇ Products</button>
+    <button data-page="orders" onclick="openView('orders',this)">▤ Orders</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <button class="btn secondary" style="width:100%" onclick="logout()">↪ Sign out</button>
+  </div>
 </aside>
 
 <main class="main">
+
 <header class="topbar">
-<div><h2 id="topTitle">Overview</h2><p>Your business at a glance</p></div>
-<div class="user-info" id="userEmail">Loading account...</div>
+  <div>
+    <h2 id="topTitle">Overview</h2>
+    <p>Your business at a glance</p>
+  </div>
+  <div class="user-info" id="userEmail">Loading account...</div>
 </header>
 
 <div class="content">
+
 <section class="page active" id="overview">
-<div class="page-heading"><div><h1>Business Overview</h1><p>Track your business performance and activity.</p></div></div>
-<div class="stats">
-<div class="card"><div class="stat-title">Total Revenue</div><div class="stat-value" id="totalRevenue">Rs. 0</div><div class="stat-note">From your orders</div></div>
-<div class="card"><div class="stat-title">Total Orders</div><div class="stat-value" id="totalOrders">0</div><div class="stat-note">All recorded orders</div></div>
-<div class="card"><div class="stat-title">Total Customers</div><div class="stat-value" id="totalCustomers">0</div><div class="stat-note">Your customer list</div></div>
-<div class="card"><div class="stat-title">Total Products</div><div class="stat-value" id="totalProducts">0</div><div class="stat-note">Your product catalogue</div></div>
-</div>
-<div class="charts">
-<div class="card"><div class="card-heading"><h3>Revenue Growth</h3><span>Last 6 months</span></div><div class="chart-wrap"><canvas id="revenueChart"></canvas></div></div>
-<div class="card"><div class="card-heading"><h3>Order Status</h3><span>All orders</span></div><div class="chart-wrap"><canvas id="statusChart"></canvas></div></div>
-</div>
-<div class="card table-card">
-<div class="card-heading"><h3>Recent Orders</h3><button class="btn secondary" onclick="openView('orders')">View all</button></div>
-<div class="table-scroll"><table><thead><tr><th>Customer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
-</div>
+
+  <div class="page-heading">
+    <div>
+      <h1>Business Overview</h1>
+      <p>Track your business performance and activity.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="stat-title">Total Revenue</div>
+      <div class="stat-value" id="totalRevenue">Rs. 0</div>
+      <div class="stat-note">From your orders</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-title">Total Orders</div>
+      <div class="stat-value" id="totalOrders">0</div>
+      <div class="stat-note">All recorded orders</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-title">Total Customers</div>
+      <div class="stat-value" id="totalCustomers">0</div>
+      <div class="stat-note">Your customer list</div>
+    </div>
+
+    <div class="card">
+      <div class="stat-title">Total Products</div>
+      <div class="stat-value" id="totalProducts">0</div>
+      <div class="stat-note">Your product catalogue</div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <div class="card-heading">
+        <h3>Revenue Growth</h3>
+        <span>Last 6 months</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h3>Order Status</h3>
+        <span>All orders</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table-card">
+    <div class="card-heading">
+      <h3>Recent Orders</h3>
+      <button class="btn secondary" onclick="openView('orders')">View all</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="recentOrders"></tbody>
+      </table>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="customers">
-<div class="page-heading"><div><h1>Customers</h1><p>Manage your customer information.</p></div><button class="btn" onclick="addRecord('customers')">+ Add Customer</button></div>
-<div class="card table-card"><div class="table-tools"><input class="search" placeholder="Search customers..." oninput="filterTable('customerTable',this.value)"></div><div class="table-scroll"><table id="customerTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+  <div class="page-heading">
+    <div>
+      <h1>Customers</h1>
+      <p>Manage your customer information.</p>
+    </div>
+    <button class="btn" onclick="addRecord('customers')">+ Add Customer</button>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-tools">
+      <input class="search" placeholder="Search customers..." oninput="filterTable('customerTable',this.value)">
+    </div>
+    <div class="table-scroll">
+      <table id="customerTable">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="customerRows"></tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="products">
-<div class="page-heading"><div><h1>Products</h1><p>Manage your products and inventory.</p></div><button class="btn" onclick="addRecord('products')">+ Add Product</button></div>
-<div class="card table-card"><div class="table-tools"><input class="search" placeholder="Search products..." oninput="filterTable('productTable',this.value)"></div><div class="table-scroll"><table id="productTable"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+  <div class="page-heading">
+    <div>
+      <h1>Products</h1>
+      <p>Manage your products and inventory.</p>
+    </div>
+    <button class="btn" onclick="addRecord('products')">+ Add Product</button>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-tools">
+      <input class="search" placeholder="Search products..." oninput="filterTable('productTable',this.value)">
+    </div>
+    <div class="table-scroll">
+      <table id="productTable">
+        <thead>
+          <tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="productRows"></tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="orders">
-<div class="page-heading"><div><h1>Orders</h1><p>Track and manage your business orders.</p></div><button class="btn" onclick="addRecord('orders')">+ Add Order</button></div>
-<div class="card table-card"><div class="table-tools"><input class="search" placeholder="Search orders..." oninput="filterTable('orderTable',this.value)"></div><div class="table-scroll"><table id="orderTable"><thead><tr><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="orderRows"></tbody></table></div></div>
+  <div class="page-heading">
+    <div>
+      <h1>Orders</h1>
+      <p>Track and manage your business orders.</p>
+    </div>
+    <button class="btn" onclick="addRecord('orders')">+ Add Order</button>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-tools">
+      <input class="search" placeholder="Search orders..." oninput="filterTable('orderTable',this.value)">
+    </div>
+    <div class="table-scroll">
+      <table id="orderTable">
+        <thead>
+          <tr><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+    </div>
+  </div>
 </section>
+
 </div>
 </main>
 </div>
 
 <script>
-const SUPABASE_URL="https://qqxwvwnnpxumswokimhi.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+"use strict";
 
-let currentUser=null,customers=[],products=[],orders=[],revenueChart=null,statusChart=null;
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://qqxwvwnnpxumswokimhi.supabase.co";
 
-function esc(value){
-return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function money(value){return "Rs. "+Number(value||0).toLocaleString("en-IN");}
-function dateText(value){
-if(!value)return "—";
-const d=new Date(value);
-return Number.isNaN(d.getTime())?"—":d.toLocaleDateString();
-}
-function showError(error){
-console.error(error);
-alert(error.message||"Something went wrong. Please try again.");
+/* Keep the same publishable key used in your auth.html file. */
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+if (!window.supabase) {
+  alert("Supabase could not load. Please refresh the page.");
+  throw new Error("Supabase library unavailable");
 }
 
-async function startDashboard(){
-try{
-const {data,error}=await db.auth.getUser();
-if(error)throw error;
-if(!data.user){location.href="auth.html";return;}
-currentUser=data.user;
-document.getElementById("userEmail").textContent=currentUser.email||"Your account";
-await loadAll();
-}catch(error){showError(error);}
+if (SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR")) {
+  alert("sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7";
+  throw new Error("Supabase publishable key is missing");
 }
 
-async function loadAll(){
-const names=["customers","products","orders"];
-const results=await Promise.all(names.map(name=>
-db.from(name).select("*").order("created_at",{ascending:false})
-));
-for(const result of results)if(result.error)throw result.error;
-customers=results[0].data||[];
-products=results[1].data||[];
-orders=results[2].data||[];
-renderAll();
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let currentUser = null;
+let customers = [];
+let products = [];
+let orders = [];
+let revenueChart = null;
+let statusChart = null;
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 
-function renderAll(){
-renderStats();renderCustomers();renderProducts();renderOrders();renderRecentOrders();renderCharts();
-}
-function renderStats(){
-const revenue=orders.reduce((sum,o)=>sum+Number(o.total||0),0);
-document.getElementById("totalRevenue").textContent=money(revenue);
-document.getElementById("totalOrders").textContent=orders.length;
-document.getElementById("totalCustomers").textContent=customers.length;
-document.getElementById("totalProducts").textContent=products.length;
-}
-function statusBadge(status){
-const value=status||"Pending";
-const s=String(value).toLowerCase();
-const cls=["completed","delivered"].includes(s)?"completed":["cancelled","canceled"].includes(s)?"cancelled":"";
-return `<span class="status ${cls}">${esc(value)}</span>`;
+function money(value) {
+  return "Rs. " + Number(value || 0).toLocaleString("en-IN");
 }
 
-function renderCustomers(){
-document.getElementById("customerRows").innerHTML=customers.length?customers.map(o=>`
-<tr><td>${esc(o.name)}</td><td>${esc(o.email||"—")}</td><td>${esc(o.phone||"—")}</td>
-<td><div class="actions"><button class="action" onclick="editRecord('customers','${o.id}')">Edit</button><button class="action" onclick="deleteRecord('customers','${o.id}')">Delete</button></div></td></tr>`).join(""):`<tr><td colspan="4" class="empty">No customers yet.</td></tr>`;
-}
-function renderProducts(){
-document.getElementById("productRows").innerHTML=products.length?products.map(o=>`
-<tr><td>${esc(o.name)}</td><td>${money(o.price)}</td><td>${esc(o.stock??0)}</td>
-<td><div class="actions"><button class="action" onclick="editRecord('products','${o.id}')">Edit</button><button class="action" onclick="deleteRecord('products','${o.id}')">Delete</button></div></td></tr>`).join(""):`<tr><td colspan="4" class="empty">No products yet.</td></tr>`;
-}
-function renderOrders(){
-document.getElementById("orderRows").innerHTML=orders.length?orders.map(o=>`
-<tr><td>${esc(o.customer_name)}</td><td>${money(o.total)}</td><td>${statusBadge(o.status)}</td><td>${dateText(o.created_at)}</td>
-<td><div class="actions"><button class="action" onclick="editRecord('orders','${o.id}')">Edit</button><button class="action" onclick="deleteRecord('orders','${o.id}')">Delete</button></div></td></tr>`).join(""):`<tr><td colspan="5" class="empty">No orders yet.</td></tr>`;
-}
-function renderRecentOrders(){
-document.getElementById("recentOrders").innerHTML=orders.slice(0,5).length?orders.slice(0,5).map(o=>`
-<tr><td>${esc(o.customer_name)}</td><td>${money(o.total)}</td><td>${statusBadge(o.status)}</td><td>${dateText(o.created_at)}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">No orders yet.</td></tr>`;
+function dateText(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
 }
 
-function renderCharts(){
-if(!window.Chart)return;
-const months=[],values=[],now=new Date();
-for(let i=5;i>=0;i--){
-const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-months.push(d.toLocaleString("en",{month:"short"}));
-values.push(orders.reduce((sum,o)=>{
-const od=new Date(o.created_at);
-return od.getFullYear()===d.getFullYear()&&od.getMonth()===d.getMonth()?sum+Number(o.total||0):sum;
-},0));
-}
-if(revenueChart)revenueChart.destroy();
-if(statusChart)statusChart.destroy();
-revenueChart=new Chart(document.getElementById("revenueChart"),{
-type:"line",
-data:{labels:months,datasets:[{label:"Revenue",data:values,borderColor:"#3985ff",backgroundColor:"rgba(57,133,255,.13)",fill:true,tension:.4,borderWidth:2,pointRadius:4}]},
-options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:"#91a0b8"}},y:{beginAtZero:true,grid:{color:"#23334d"},ticks:{color:"#91a0b8"}}}}
-});
-const completed=orders.filter(o=>["completed","delivered"].includes(String(o.status||"").toLowerCase())).length;
-const cancelled=orders.filter(o=>["cancelled","canceled"].includes(String(o.status||"").toLowerCase())).length;
-const pending=orders.length-completed-cancelled;
-statusChart=new Chart(document.getElementById("statusChart"),{
-type:"doughnut",
-data:{labels:["Completed","Pending","Cancelled"],datasets:[{data:[completed,pending,cancelled],backgroundColor:["#36c995","#3985ff","#ff6b78"],borderColor:"#111b2e",borderWidth:4}]},
-options:{maintainAspectRatio:false,cutout:"70%",plugins:{legend:{position:"bottom",labels:{color:"#cbd8ed",padding:18}}}}
-});
+function showError(error) {
+  console.error(error);
+  alert(error.message || "Something went wrong. Please try again.");
 }
 
-window.addRecord=async function(table){
-try{
-let record={};
-if(table==="customers"){
-const name=prompt("Customer name:");
-if(name===null||!name.trim())return;
-const email=prompt("Customer email (optional):")||"";
-const phone=prompt("Customer phone (optional):")||"";
-record={name:name.trim(),email,phone};
-}
-if(table==="products"){
-const name=prompt("Product name:");
-if(name===null||!name.trim())return;
-const price=prompt("Product price:");
-if(price===null||price.trim()===""||!Number.isFinite(Number(price))){alert("Enter a valid price.");return;}
-const stock=prompt("Product stock:","0");
-if(stock===null||!Number.isInteger(Number(stock))||Number(stock)<0){alert("Enter a valid stock number.");return;}
-record={name:name.trim(),price:Number(price),stock:Number(stock)};
-}
-if(table==="orders"){
-const customer=prompt("Customer name:");
-if(customer===null||!customer.trim())return;
-const total=prompt("Order total:");
-if(total===null||total.trim()===""||!Number.isFinite(Number(total))){alert("Enter a valid total.");return;}
-const status=prompt("Status: Pending, Completed, or Cancelled","Pending");
-if(status===null)return;
-record={customer_name:customer.trim(),total:Number(total),status:status.trim()};
-}
-record.user_id=currentUser.id;
-const {error}=await db.from(table).insert(record);
-if(error)throw error;
-await loadAll();
-alert("Saved successfully.");
-}catch(error){showError(error);}
-};
+async function startDashboard() {
+  try {
+    const { data, error } = await db.auth.getUser();
+    if (error) throw error;
 
-window.editRecord=async function(table,id){
-try{
-const collection={customers,products,orders}[table];
-const item=collection.find(row=>String(row.id)===String(id));
-if(!item)return alert("Record not found.");
-let changes={};
-if(table==="customers"){
-const name=prompt("Customer name:",item.name||"");
-if(name===null||!name.trim())return;
-const email=prompt("Customer email:",item.email||"");
-if(email===null)return;
-const phone=prompt("Customer phone:",item.phone||"");
-if(phone===null)return;
-changes={name:name.trim(),email,phone};
+    if (!data.user) {
+      location.href = "auth.html";
+      return;
+    }
+
+    currentUser = data.user;
+    document.getElementById("userEmail").textContent =
+      currentUser.email || "Your account";
+
+    await loadAll();
+  } catch (error) {
+    showError(error);
+  }
 }
-if(table==="products"){
-const name=prompt("Product name:",item.name||"");
-if(name===null||!name.trim())return;
-const price=prompt("Product price:",item.price??0);
-if(price===null||price.trim()===""||!Number.isFinite(Number(price))){alert("Enter a valid price.");return;}
-const stock=prompt("Product stock:",item.stock??0);
-if(stock===null||!Number.isInteger(Number(stock))||Number(stock)<0){alert("Enter a valid stock number.");return;}
-changes={name:name.trim(),price:Number(price),stock:Number(stock)};
+
+async function loadAll() {
+  const names = ["customers", "products", "orders"];
+
+  const results = await Promise.all(
+    names.map(name =>
+      db.from(name)
+        .select("*")
+        .order("created_at", { ascending:false })
+    )
+  );
+
+  for (const result of results) {
+    if (result.error) throw result.error;
+  }
+
+  customers = results[0].data || [];
+  products = results[1].data || [];
+  orders = results[2].data || [];
+
+  renderAll();
 }
-if(table==="orders"){
-const customer=prompt("Customer name:",item.customer_name||"");
-if(customer===null||!customer.trim())return;
-const total=prompt("Order total:",item.total??0);
-if(total===null||total.trim()===""||!Number.isFinite(Number(total))){alert("Enter a valid total.");return;}
-const status=prompt("Order status:",item.status||"Pending");
-if(status===null)return;
-changes={customer_name:customer.trim(),total:Number(total),status:status.trim()};
+
+function renderAll() {
+  renderStats();
+  renderCustomers();
+  renderProducts();
+  renderOrders();
+  renderRecentOrders();
+  renderCharts();
 }
-const {error}=await db.from(table).update(changes).eq("id",id).eq("user_id",currentUser.id);
-if(error)throw error;
-await loadAll();
-alert("Updated successfully.");
-}catch(error){showError(error);}
-};
 
-window.deleteRecord=async function(table,id){
-if(!confirm("Are you sure you want to delete this record?"))return;
-try{
-const {error}=await db.from(table).delete().eq("id",id).eq("user_id",currentUser.id);
-if(error)throw error;
-await loadAll();
-alert("Deleted successfully.");
-}catch(error){showError(error);}
-};
+function renderStats() {
+  const revenue = orders.reduce(
+    (sum, o) => sum + Number(o.total || 0), 0
+  );
 
-window.openView=function(page,button){
-document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
-const target=document.getElementById(page);
-if(!target)return;
-target.classList.add("active");
-document.querySelectorAll(".nav button").forEach(el=>el.classList.remove("active"));
-const nav=button||document.querySelector(`.nav button[data-page="${page}"]`);
-if(nav)nav.classList.add("active");
-const titles={overview:"Overview",customers:"Customers",products:"Products",orders:"Orders"};
-document.getElementById("topTitle").textContent=titles[page]||"Overview";
-};
+  document.getElementById("totalRevenue").textContent = money(revenue);
+  document.getElementById("totalOrders").textContent = orders.length;
+  document.getElementById("totalCustomers").textContent = customers.length;
+  document.getElementById("totalProducts").textContent = products.length;
+}
 
-window.filterTable=function(tableId,query){
-const table=document.getElementById(tableId);
-if(!table)return;
-const term=query.toLowerCase();
-table.querySelectorAll("tbody tr").forEach(row=>{
-row.style.display=row.textContent.toLowerCase().includes(term)?"":"none";
-});
-};
+function statusBadge(status) {
+  const value = status || "Pending";
+  const s = String(value).toLowerCase();
 
-window.logout=async function(){
-const {error}=await db.auth.signOut();
-if(error){showError(error);return;}
-location.href="auth.html";
-};
+  const cls = ["completed","delivered"].includes(s)
+    ? "completed"
+    : ["cancelled","canceled"].includes(s)
+      ? "cancelled"
+      : "";
 
-startDashboard();
-</script>
-</body>
-</html>
+  return `<span class="status ${cls}">${esc(value)}</span>`;
+}
+
+function renderCustomers() {
+  document.getElementById("customerRows").innerHTML =
+    customers.length
+      ? customers.map(o => `
+        <tr>
+          <td>${esc(o.name)}</td>
+          <td>${esc(o.email || "—")}</td>
+          <td>${esc(o.phone || "—")}</td>
+          <td>
+            <div class="actions">
+              <button class="action" onclick="editRecord('customers','${esc(o.id)}')">Edit</button>
+              <button class="action" onclick="deleteRecord('customers','${esc(o.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="4" class="empty">No customers yet.</td></tr>`;
+}
+
+function renderProducts() {
+  document.getElementById("productRows").innerHTML =
+    products.length
+      ? products.map(o => `
+        <tr>
+          <td>${esc(o.name)}</td>
+          <td>${money(o.price)}</td>
+          <td>${esc(o.stock ?? 0)}</td>
+          <td>
+            <div class="actions">
+              <button class="action" onclick="editRecord('products','${esc(o.id)}')">Edit</button>
+              <button class="action" onclick="deleteRecord('products','${esc(o.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="4" class="empty">No products yet.</td></tr>`;
+}
+
+function renderOrders() {
+  document.getElementById("orderRows").innerHTML =
+    orders.length
+      ? orders.map(o => `
+        <tr>
+          <td>${esc(o.customer_name)}</td>
+          <td>${money(o.total)}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td>${dateText(o.created_at)}</td>
+          <td>
+            <div class="actions">
+              <button class="action" onclick="editRecord('orders','${esc(o.id)}')">Edit</button>
+              <button class="action" onclick="deleteRecord('orders','${esc(o.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="5" class="empty">No orders yet.</td></tr>`;
+}
+
+function renderRecentOrders() {
+  document.getElementById("recentOrders").innerHTML =
+    orders.slice(0,5).length
+      ? orders.slice(0,5).map(o => `
+        <tr>
+          <td>${esc(o.customer_name)}</td>
+          <td>${money(o.total)}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td>${dateText(o.created_at)}</td>
+        </tr>
+      `).join("")
+      : `<tr><td colspan="4" class="empty">No orders yet.</td></tr>`;
+}
+
+function renderCharts() {
+  if (!window.Chart) return;
+
+  const months = [];
+  const values = [];
+  const now = new Date();
+
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+
+    months.push(d.toLocaleString("en", {month:"short"}));
+
+    values.push(
+      orders.reduce((sum,o) => {
+        const od = new Date(o.created_at);
+
+        return od.getFullYear() === d.getFullYear() &&
+          od.getMonth() === d.getMonth()
+          ? sum + Number(o.total || 0)
+          : sum;
+      }, 0)
+    );
+  }
+
+  if (revenueChart) revenueChart.destroy();
+  if (statusChart) statusChart.destroy();
+
+  revenueChart = new Chart(
+    document.getElementById("revenueChart"),
+    {
+      type:"line",
+      data:{
+        labels:months,
+        datasets:[{
+          label:"Revenue",
+          data:values,
+          borderColor:"#3985ff",
+          backgroundColor:"rgba(57,133,255,.13)",
+          fill:true,
+          tension:.4,
+          borderWidth:2,
+          pointRadius:4
+        }]
+      },
+      options:{
+        maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{display:false},ticks:{color:"#91a0b8"}},
+          y:{
+            beginAtZero:true,
+            grid:{color:"#23334d"},
+            ticks:{color:"#91a0b8"}
+          }
+        }
+      }
+    }
+  );
+
+  const completed = orders.filter(o =>
+    ["completed","delivered"].includes(
+      String(o.status || "").toLowerCase()
+    )
+  ).length;
+
+  const cancelled = orders.filter(o =>
+    ["cancelled","canceled"].includes(
+      String(o.status || "").toLowerCase()
+    )
+  ).length;
+
+  const pending = orders.length - completed - cancelled;
+
+  statusChart = new Chart(
+    document.getElementById("statusChart"),
+    {
+      type:"doughnut",
+      data:{
+        labels:["Completed","Pending","Cancelled"],
+        datasets:[{
+          data:[completed,pending,cancelled],
+          backgroundColor:["#36c995","#3985ff","#ff6b78"],
+          borderColor:"#111b2e",
+          borderWidth:4
+        }]
+      },
+      options:{
+        maintainAspectRatio:false,
+        cutout:"70%",
+        plugins:{
+          legend:{
+            position:"bottom",
+            labels:{color:"#cbd8ed",padding:18}
+          }
+        }
+      }
+    }
+  );
+}
+
+window.addRecord = async function(table) {
+  try {
+    let record = {};
+
+    if (table === "customers") {
+      const name = prompt("Customer name:");
+      if (name === null || !name.trim()) return;
+
+      const email = prompt("Customer email (optional):") || "";
+      const phone = prompt("Customer phone (optional):") || "";
+
+      record = {name:name.trim(),email,phone};
+    }
+
+    if (table === "products") {
+      const name = prompt("Product name:");
+      if (name === null || !name.trim()) return;
+
+      const price = prompt("Product price:");
+      if (price === null || price.trim() === "" ||
+          !Number.isFinite(Number(price))) {
+        alert("Enter a valid price.");
+        return;
+      }
+
+      const stock = prompt("Product stock:", "0");
+      if (stock === null || !Number.isInteger(Number(stock)) ||
+          Number(stock) < 0) {
+        alert("Enter a valid stock number.");
+        return;
+      }
+
+      record = {
+        name:name.trim(),
+        price:Number(price),
+        stock:Number(stock)
+      };
+    }
+
+    if (table === "orders") {
+      const customer = prompt("Customer name:");
+      if (customer === null || !customer.trim()) return;
+
+      const total = prompt("Order total:");
+      if (total === null || total.trim() === "" ||
+          !Number.isFinite(Number(total))) {
+        alert("Enter a valid total.");
+        return;
+      }
+
+      const status = prompt(
+        "Status: Pending, Completed, or Cancelled",
+        "Pending"
+      );
+      if (status === null) return;
+
+    
