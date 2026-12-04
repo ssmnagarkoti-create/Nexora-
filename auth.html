@@ -606,38 +606,76 @@ document.getElementById("phoneBtn").addEventListener("click", () => {
     : "Phone sign-in selection closed.");
 });
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   hideMessage();
 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  const name = document.getElementById("name").value.trim();
-  const confirmPassword = document.getElementById("confirmPassword").value;
+  const name = document.getElementById("name")?.value.trim();
+  const confirmPassword =
+    document.getElementById("confirmPassword")?.value;
+
+  const client = window.nexoraSupabase;
+
+  if (!client) {
+    showMessage("Supabase connection failed. Check your settings.");
+    return;
+  }
 
   if (!email || !password) {
-    showMessage("Please enter your email address and password.");
+    showMessage("Please enter your email and password.");
     return;
   }
 
   if (mode === "signup") {
     if (!name) {
-      showMessage("Please enter your full name.");
+      showMessage("Please enter your name.");
       return;
     }
 
     if (password.length < 8) {
-      showMessage("Your password must contain at least 8 characters.");
+      showMessage("Password must be at least 8 characters.");
       return;
     }
 
     if (password !== confirmPassword) {
-      showMessage("Your passwords do not match.");
+      showMessage("Passwords do not match.");
       return;
     }
-  }
 
-  showMessage("Your form is valid. Real account creation and login will be enabled after we connect Supabase.");
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name }
+      }
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showMessage(
+      data.session
+        ? "Account created successfully!"
+        : "Account created! Please verify your email."
+    );
+
+  } else {
+    const { error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showMessage("Login successful!");
+  }
 });
 </script>
 <!-- Supabase connection -->
