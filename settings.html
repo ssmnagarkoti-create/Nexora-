@@ -108,32 +108,31 @@ async function loadSettings() {
   }
 }
 
-async function saveSettings() {
-  const businessName = document.getElementById("businessName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
+  async function saveSettings() {
+  alert("Save button is working!");
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (userError || !user) {
+  if (!user) {
     alert("Please log in again.");
     return;
   }
 
-  const { error } = await supabase
-    .from("business_settings")
-    .upsert({
-      user_id: user.id,
-      business_name: businessName,
-      phone: phone,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" });
+  const businessName = document.getElementById("businessName").value;
+  const phone = document.getElementById("phone").value;
+
+  const { error } = await supabase.from("business_settings").upsert({
+    user_id: user.id,
+    business_name: businessName,
+    phone: phone
+  }, { onConflict: "user_id" });
 
   if (error) {
-    alert("Save failed: " + error.message);
+    alert(error.message);
   } else {
     alert("Settings saved successfully!");
   }
-}
+  }
 
 async function logout(){
   const {error}=await db.auth.signOut();
