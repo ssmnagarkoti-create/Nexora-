@@ -93,10 +93,16 @@ async function loadSettings() {
     return;
   }
 
-  if (settings) {
-    document.getElementById("businessName").value = settings.business_name || "";
-    document.getElementById("businessEmail").value = settings.business_email || "";
-    document.getElementById("phone").value = settings.phone || "";
+if (settings) {
+  document.getElementById("businessName").value = settings.business_name || "";
+  document.getElementById("businessEmail").value = settings.business_email || "";
+  document.getElementById("phone").value = settings.phone || "";
+
+  if (settings.logo_url) {
+    savedLogoUrl = settings.logo_url;
+    const preview = document.getElementById("logoPreview");
+    preview.src = savedLogoUrl;
+    preview.style.display = "block";
   }
 }
 
