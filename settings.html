@@ -88,27 +88,50 @@ async function init(){
   loadSettings();
 }
 
-function loadSettings(){
-  const saved=localStorage.getItem("nexora_settings_"+user.id);
-  if(!saved)return;
-  try{
-    const settings=JSON.parse(saved);
-    document.getElementById("businessName").value=settings.name||"";
-    document.getElementById("businessEmail").value=settings.email||"";
-    document.getElementById("phone").value=settings.phone||"";
-  }catch(e){}
+
+async function loadSettings() {
+  const { data, error } = await db
+    .from("business_settings")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    alert("Could not load settings: " + error.message);
+    return;
+  }
+
+  if (data) {
+    document.getElementById("businessName").value = data.business_name || "";
+    document.getElementById("businessEmail").value = data.business_email || "";
+    document.getElementById("phone").value = data.phone || "";
+  }
 }
 
-function saveSettings(){
-  if(!user)return;
-  const settings={
-    name:document.getElementById("businessName").value.trim(),
-    email:document.getElementById("businessEmail").value.trim(),
-    phone:document.getElementById("phone").value.trim()
+async function saveSettings() {
+  if (!user) return;
+
+  const settings = {
+    user_id: user.id,
+    business_name: document.getElementById("businessName").value.trim(),
+    business_email: document.getElementById("businessEmail").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    updated_at: new Date().toISOString()
   };
-  localStorage.setItem("nexora_settings_"+user.id,JSON.stringify(settings));
-  document.getElementById("message").textContent="Settings saved successfully.";
+
+  const { error } = await db
+    .from("business_settings")
+    .upsert(settings, { onConflict: "user_id" });
+
+  if (error) {
+    alert("Could not save settings: " + error.message);
+    return;
+  }
+
+  document.getElementById("message").textContent =
+    "Settings saved successfully.";
 }
+  
 
 async function logout(){
   const {error}=await db.auth.signOut();
