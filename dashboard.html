@@ -254,7 +254,7 @@ const filteredCustomers = customers.filter(c =>
   (c.name || "").toLowerCase().includes(search) ||
   (c.email || "").toLowerCase().includes(search)
 );
-    filtered.map(c => `
+    customers.map(c => `
       <tr>
         <td>${safe(c.name)}</td>
         <td>${safe(c.email || "—")}</td>
