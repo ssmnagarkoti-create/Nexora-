@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora — Settings</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#edf3ff;font-family:Arial,sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #243148;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800}.logo span{color:#4388ff}
+a{color:#8bb4ff;text-decoration:none}
+main{max-width:850px;margin:45px auto;padding:0 20px}
+h1{font-size:29px;margin-bottom:8px}
+.muted{color:#8998ad;font-size:14px}
+.card{background:#101827;border:1px solid #243148;border-radius:13px;padding:25px;margin-top:22px}
+h2{font-size:17px;margin-top:0}
+label{display:block;color:#aab8cc;font-size:13px;margin:17px 0 8px}
+input{width:100%;padding:13px;background:#0b1321;border:1px solid #293850;border-radius:8px;color:white;outline:none}
+input:focus{border-color:#4388ff}
+button{background:#4388ff;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:18px}
+.secondary{background:#19263a;border:1px solid #293850}
+#message{margin-top:15px;font-size:13px;color:#36c995}
+@media(max-width:550px){main{margin-top:30px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">nexora<span>.</span></div>
+<a href="dashboard.html">← Back to dashboard</a>
+</header>
+
+<main>
+<h1>Settings</h1>
+<p class="muted">Manage your Nexora account and business profile.</p>
+
+<div class="card">
+<h2>Account information</h2>
+<p class="muted">Your signed-in account details.</p>
+<label>Email address</label>
+<input id="email" type="email" readonly>
+</div>
+
+<div class="card">
+<h2>Business profile</h2>
+<p class="muted">Add your business information.</p>
+
+<label>Business name</label>
+<input id="businessName" placeholder="Enter your business name">
+
+<label>Business email</label>
+<input id="businessEmail" type="email" placeholder="Business email">
+
+<label>Phone number</label>
+<input id="phone" type="tel" placeholder="Business phone number">
+
+<button onclick="saveSettings()">Save changes</button>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>Account</h2>
+<p class="muted">Sign out of your Nexora account.</p>
+<button class="secondary" onclick="logout()">Sign out</button>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://qqxwvwnnpxumswokimhi.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let user=null;
+
+async function init(){
+  if(SUPABASE_PUBLISHABLE_KEY.includes("PASTE_YOUR"))
+    return alert("sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7.");
+
+  const {data,error}=await db.auth.getUser();
+  if(error||!data.user){
+    window.location.href="auth.html";
+    return;
+  }
+  user=data.user;
+  document.getElementById("email").value=user.email||"";
+  document.getElementById("businessEmail").value=user.email||"";
+  loadSettings();
+}
+
+function loadSettings(){
+  const saved=localStorage.getItem("nexora_settings_"+user.id);
+  if(!saved)return;
+  try{
+    const settings=JSON.parse(saved);
+    document.getElementById("businessName").value=settings.name||"";
+    document.getElementById("businessEmail").value=settings.email||"";
+    document.getElementById("phone").value=settings.phone||"";
+  }catch(e){}
+}
+
+function saveSettings(){
+  if(!user)return;
+  const settings={
+    name:document.getElementById("businessName").value.trim(),
+    email:document.getElementById("businessEmail").value.trim(),
+    phone:document.getElementById("phone").value.trim()
+  };
+  localStorage.setItem("nexora_settings_"+user.id,JSON.stringify(settings));
+  document.getElementById("message").textContent="Settings saved successfully.";
+}
+
+async function logout(){
+  const {error}=await db.auth.signOut();
+  if(error)return alert(error.message);
+  window.location.href="auth.html";
+}
+
+init();
+</script>
+</body>
+</html>
