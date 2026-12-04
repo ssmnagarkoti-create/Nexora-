@@ -245,8 +245,8 @@ function render() {
       <tr>
         <td>${safe(c.name)}</td>
         <td>${safe(c.email || "—")}</td>
-        <td><button onclick="deleteRecord('customers', ${c.id})">Delete</button></td>
-      </tr>
+        <button onclick="editRecord('customers', ${c.id}, '${safe(c.name)}', '${safe(c.email || "")}')">Edit</button>
+<button onclick="deleteRecord('customers', ${c.id})">Delete</button>
     `).join("") || '<tr><td colspan="3">No customers yet.</td></tr>';
 
   document.getElementById("productsTable").innerHTML =
