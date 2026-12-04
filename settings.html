@@ -117,7 +117,28 @@ form.addEventListener("submit", async function(event) {
   saveButton.disabled = true;
   saveButton.textContent = "Saving...";
   showStatus("Saving your settings...", true);
+const logoFile = document.getElementById("logoFile").files[0];
 
+if (logoFile) {
+  const filePath = currentUser.id + "/" + Date.now() + "-" + logoFile.name;
+
+  const { error: uploadError } = await client.storage
+    .from("business-logos")
+    .upload(filePath, logoFile);
+
+  if (uploadError) {
+    showStatus("Logo upload failed: " + uploadError.message);
+    saveButton.disabled = false;
+    saveButton.textContent = "Save Settings";
+    return;
+  }
+
+  const { data: urlData } = client.storage
+    .from("business-logos")
+    .getPublicUrl(filePath);
+
+  savedLogoUrl = urlData.publicUrl;
+}
   const settings = {
     user_id: currentUser.id,
     business_name: document.getElementById("businessName").value.trim(),
