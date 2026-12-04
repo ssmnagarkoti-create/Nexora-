@@ -245,11 +245,18 @@ function render() {
     '<tr><td colspan="4" class="empty">No orders yet. Add your first order.</td></tr>';
 
   document.getElementById("customersTable").innerHTML =
-    customers.map(c => `
-      <tr><td>${safe(c.name)}</td><td>${safe(c.email || "—")}</td></tr>
-    `).join("") ||
-    '<tr><td colspan="2" class="empty">No customers yet.</td></tr>';
-
+  customers.map(c => `
+    <tr>
+      <td>${safe(c.name)}</td>
+      <td>${safe(c.email || "—")}</td>
+      <td>
+        <button onclick="deleteRecord('customers', ${c.id})">
+          Delete
+        </button>
+      </td>
+    </tr>
+  `).join("") || '<tr><td colspan="3">No customers yet.</td></tr>';
+  
   document.getElementById("productsTable").innerHTML =
     products.map(p => `
       <tr><td>${safe(p.name)}</td><td>Rs. ${p.price.toLocaleString()}</td></tr>
