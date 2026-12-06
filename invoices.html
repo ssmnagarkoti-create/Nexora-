@@ -344,7 +344,7 @@ return;
 const {data,error}=await client.auth.getUser();
 
 if(error||!data.user){
-window.location.href="auth.html";
+window.location.href = "auth.html?next=invoices.html";
 return;
 }
 
