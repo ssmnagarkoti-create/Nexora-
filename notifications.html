@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora | Notifications</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080f1d;color:#f1f5f9;min-height:100vh;padding:28px}
+.container{max-width:950px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px;gap:12px}
+.brand{font-size:23px;font-weight:800;color:#fff}
+.brand span{color:#438cff}
+.back{color:#9eb7dc;text-decoration:none;font-size:14px}
+h1{font-size:30px;margin-bottom:9px}
+.sub{color:#8998ae;margin-bottom:28px;font-size:14px}
+.panel{background:#101b2c;border:1px solid #23334b;border-radius:15px;padding:22px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.toolbar h2{font-size:17px}
+button{border:0;border-radius:8px;padding:10px 14px;background:#2563eb;color:white;font-weight:600;cursor:pointer}
+button:hover{background:#1d4ed8}
+.secondary{background:#1d2b40;color:#cbd5e1}
+.notification{display:flex;align-items:flex-start;gap:14px;padding:18px 5px;border-bottom:1px solid #243249}
+.notification:last-child{border:0}
+.dot{width:9px;height:9px;background:#3986ff;border-radius:50%;margin-top:6px;flex-shrink:0}
+.content{flex:1}
+.content h3{font-size:14px;margin-bottom:6px}
+.content p{font-size:13px;color:#91a0b5;line-height:1.5}
+.time{font-size:11px;color:#64748b;white-space:nowrap}
+.empty{text-align:center;padding:45px 10px;color:#91a0b5;display:none}
+@media(max-width:600px){body{padding:18px}.top{margin-bottom:28px}h1{font-size:25px}.panel{padding:15px}.notification{gap:10px}.time{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="top">
+<div class="brand">NEXORA<span>.</span></div>
+<a class="back" href="dashboard.html">← Back to Dashboard</a>
+</div>
+
+<h1>Notifications</h1>
+<p class="sub">Stay updated with your business activity.</p>
+
+<div class="panel">
+<div class="toolbar">
+<h2>Recent activity</h2>
+<button class="secondary" id="clearBtn">Clear all</button>
+</div>
+
+<div id="notificationList">
+<div class="notification">
+<div class="dot"></div>
+<div class="content">
+<h3>Welcome to Nexora</h3>
+<p>Your business workspace is ready. Start managing your business from one place.</p>
+</div>
+<span class="time">Welcome</span>
+</div>
+
+<div class="notification">
+<div class="dot"></div>
+<div class="content">
+<h3>Business workspace</h3>
+<p>You can manage customers, products and orders from your dashboard.</p>
+</div>
+<span class="time">Update</span>
+</div>
+</div>
+
+<div class="empty" id="emptyState">You're all caught up. No notifications.</div>
+</div>
+</div>
+
+<script>
+const clearBtn=document.getElementById("clearBtn");
+const list=document.getElementById("notificationList");
+const empty=document.getElementById("emptyState");
+
+clearBtn.addEventListener("click",function(){
+list.innerHTML="";
+empty.style.display="block";
+clearBtn.disabled=true;
+clearBtn.textContent="Cleared";
+});
+</script>
+</body>
+</html>
