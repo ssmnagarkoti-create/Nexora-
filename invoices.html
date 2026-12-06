@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora | Invoices</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#080f1d;color:#edf3ff;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}
+.logo{font-weight:800;color:#fff;letter-spacing:1px}
+a{color:#91baff;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin-bottom:8px}
+.sub{color:#8998ad;font-size:13px;margin-bottom:25px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.card,.panel{background:#111d30;border:1px solid #24334b;border-radius:13px;padding:19px}
+.card small,.muted{color:#91a0b5;font-size:12px}
+.card h2{font-size:25px;margin-top:12px}
+.panel{margin-bottom:20px}
+.panel h3{font-size:15px;margin-bottom:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+input,select{width:100%;padding:13px;background:#091426;border:1px solid #293a54;border-radius:8px;color:white;outline:none}
+input:focus,select:focus{border-color:#4389ff}
+.full{grid-column:1/-1}
+button{background:#347cf3;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:600;cursor:pointer}
+button:hover{background:#2467d8}
+table{width:100%;border-collapse:collapse;min-width:540px}
+th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #26344a;font-size:13px}
+th{color:#91a0b5;font-weight:500}
+.table-wrap{overflow-x:auto}
+.status{padding:5px 9px;border-radius:20px;background:#20364e;font-size:11px}
+.delete{background:#472333;padding:7px 10px;font-size:11px}
+.empty{text-align:center;color:#91a0b5;padding:25px}
+@media(max-width:600px){body{padding:16px}.stats{grid-template-columns:1fr}form{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start}.card h2{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NEXORA.</div>
+<a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<h1>Invoices & Billing</h1>
+<p class="sub">Create, manage and track your business invoices.</p>
+
+<section class="stats">
+<div class="card"><small>Total Invoices</small><h2 id="total">0</h2></div>
+<div class="card"><small>Paid Invoices</small><h2 id="paid">0</h2></div>
+<div class="card"><small>Pending Invoices</small><h2 id="pending">0</h2></div>
+</section>
+
+<section class="panel">
+<h3>Create New Invoice</h3>
+<form id="invoiceForm">
+<input id="customer" placeholder="Customer name" required>
+<input id="item" placeholder="Item / Service" required>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Amount (Rs.)" required>
+<input id="date" type="date" required>
+<select id="status">
+<option value="Pending">Pending</option>
+<option value="Paid">Paid</option>
+</select>
+<button class="full" type="submit">+ Create Invoice</button>
+</form>
+</section>
+
+<section class="panel">
+<h3>Invoice Records</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Invoice</th><th>Customer</th><th>Item</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+</thead>
+<tbody id="invoiceList">
+<tr><td colspan="7" class="empty">No invoices created yet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<script>
+const form=document.getElementById("invoiceForm");
+const list=document.getElementById("invoiceList");
+let invoices=[];
+
+function render(){
+document.getElementById("total").textContent=invoices.length;
+document.getElementById("paid").textContent=invoices.filter(x=>x.status==="Paid").length;
+document.getElementById("pending").textContent=invoices.filter(x=>x.status==="Pending").length;
+
+if(!invoices.length){
+list.innerHTML='<tr><td colspan="7" class="empty">No invoices created yet.</td></tr>';
+return;
+}
+
+list.innerHTML=invoices.map((x,i)=>`
+<tr>
+<td>${x.id}</td>
+<td>${escapeHTML(x.customer)}</td>
+<td>${escapeHTML(x.item)}</td>
+<td>Rs. ${x.amount.toFixed(2)}</td>
+<td>${x.date}</td>
+<td><span class="status">${x.status}</span></td>
+<td><button class="delete" onclick="removeInvoice(${i})">Delete</button></td>
+</tr>`).join("");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+form.addEventListener("submit",function(e){
+e.preventDefault();
+const amount=Number(document.getElementById("amount").value);
+if(!Number.isFinite(amount)||amount<=0)return;
+
+invoices.push({
+id:"INV-"+String(Date.now()).slice(-7),
+customer:document.getElementById("customer").value.trim(),
+item:document.getElementById("item").value.trim(),
+amount,
+date:document.getElementById("date").value,
+status:document.getElementById("status").value
+});
+form.reset();
+render();
+});
+
+function removeInvoice(index){
+if(confirm("Delete this invoice?")){
+invoices.splice(index,1);
+render();
+}
+}
+
+render();
+</script>
+</body>
+  </html>
+  
