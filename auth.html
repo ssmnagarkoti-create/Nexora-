@@ -158,7 +158,8 @@ authForm.addEventListener("submit", async (event) => {
       });
 
       if (error) throw error;
-      window.location.href = "dashboard.html";
+      const next = new URLSearchParams(window.location.search).get("next");
+window.location.href = next === "invoices.html" ? "invoices.html" : "dashboard.html";
 
       message.textContent = "Login successful! Your account is connected.";
     }
