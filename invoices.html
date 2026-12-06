@@ -5,11 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nexora | Invoices</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#080f1d;color:#edf3ff;padding:24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:30px}
-.logo{font-weight:800;color:#fff;letter-spacing:1px}
+.logo{font-weight:800;letter-spacing:1px}
 a{color:#91baff;text-decoration:none;font-size:13px}
 h1{font-size:25px;margin-bottom:8px}
 .sub{color:#8998ad;font-size:13px;margin-bottom:25px}
@@ -24,15 +25,22 @@ input,select{width:100%;padding:13px;background:#091426;border:1px solid #293a54
 input:focus,select:focus{border-color:#4389ff}
 .full{grid-column:1/-1}
 button{background:#347cf3;color:white;border:0;padding:12px 17px;border-radius:8px;font-weight:600;cursor:pointer}
-button:hover{background:#2467d8}
+button:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:540px}
 th,td{text-align:left;padding:14px 10px;border-bottom:1px solid #26344a;font-size:13px}
 th{color:#91a0b5;font-weight:500}
-.table-wrap{overflow-x:auto}
 .status{padding:5px 9px;border-radius:20px;background:#20364e;font-size:11px}
 .delete{background:#472333;padding:7px 10px;font-size:11px}
 .empty{text-align:center;color:#91a0b5;padding:25px}
-@media(max-width:600px){body{padding:16px}.stats{grid-template-columns:1fr}form{grid-template-columns:1fr}.full{grid-column:auto}header{align-items:flex-start}.card h2{font-size:22px}}
+#message{font-size:13px;margin:12px 0;color:#91baff}
+@media(max-width:600px){
+body{padding:16px}
+.stats{grid-template-columns:1fr}
+form{grid-template-columns:1fr}
+.full{grid-column:auto}
+header{align-items:flex-start}
+}
 </style>
 </head>
 <body>
@@ -62,8 +70,9 @@ th{color:#91a0b5;font-weight:500}
 <option value="Pending">Pending</option>
 <option value="Paid">Paid</option>
 </select>
-<button class="full" type="submit">+ Create Invoice</button>
+<button class="full" id="createBtn" type="submit">+ Create Invoice</button>
 </form>
+<p id="message"></p>
 </section>
 
 <section class="panel">
@@ -71,40 +80,34 @@ th{color:#91a0b5;font-weight:500}
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Invoice</th><th>Customer</th><th>Item</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+<tr>
+<th>Invoice</th><th>Customer</th><th>Item</th>
+<th>Amount</th><th>Date</th><th>Status</th><th>Action</th>
+</tr>
 </thead>
 <tbody id="invoiceList">
-<tr><td colspan="7" class="empty">No invoices created yet.</td></tr>
+<tr><td colspan="7" class="empty">Loading invoices...</td></tr>
 </tbody>
 </table>
 </div>
 </section>
 
 <script>
+const SUPABASE_URL="https://qqxwvwnnpxumswokimhi.supabase.co";
+const SUPABASE_KEY="PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const form=document.getElementById("invoiceForm");
 const list=document.getElementById("invoiceList");
+const message=document.getElementById("message");
+const createBtn=document.getElementById("createBtn");
+
+let currentUser=null;
 let invoices=[];
 
-function render(){
-document.getElementById("total").textContent=invoices.length;
-document.getElementById("paid").textContent=invoices.filter(x=>x.status==="Paid").length;
-document.getElementById("pending").textContent=invoices.filter(x=>x.status==="Pending").length;
-
-if(!invoices.length){
-list.innerHTML='<tr><td colspan="7" class="empty">No invoices created yet.</td></tr>';
-return;
-}
-
-list.innerHTML=invoices.map((x,i)=>`
-<tr>
-<td>${x.id}</td>
-<td>${escapeHTML(x.customer)}</td>
-<td>${escapeHTML(x.item)}</td>
-<td>Rs. ${x.amount.toFixed(2)}</td>
-<td>${x.date}</td>
-<td><span class="status">${x.status}</span></td>
-<td><button class="delete" onclick="removeInvoice(${i})">Delete</button></td>
-</tr>`).join("");
+function showMessage(text){
+message.textContent=text;
 }
 
 function escapeHTML(value){
@@ -113,32 +116,140 @@ return String(value).replace(/[&<>"']/g,c=>({
 }[c]));
 }
 
-form.addEventListener("submit",function(e){
+function render(){
+document.getElementById("total").textContent=invoices.length;
+document.getElementById("paid").textContent=
+invoices.filter(x=>x.status==="Paid").length;
+document.getElementById("pending").textContent=
+invoices.filter(x=>x.status==="Pending").length;
+
+if(!invoices.length){
+list.innerHTML='<tr><td colspan="7" class="empty">No invoices created yet.</td></tr>';
+return;
+}
+
+list.innerHTML=invoices.map(x=>`
+<tr>
+<td>${escapeHTML(x.invoice_number)}</td>
+<td>${escapeHTML(x.customer_name)}</td>
+<td>${escapeHTML(x.item_name)}</td>
+<td>Rs. ${Number(x.amount).toFixed(2)}</td>
+<td>${escapeHTML(x.invoice_date)}</td>
+<td><span class="status">${escapeHTML(x.status)}</span></td>
+<td><button class="delete" data-id="${escapeHTML(x.id)}">Delete</button></td>
+</tr>
+`).join("");
+}
+
+async function loadInvoices(){
+list.innerHTML='<tr><td colspan="7" class="empty">Loading invoices...</td></tr>';
+
+const {data,error}=await client
+.from("invoices")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+showMessage("Could not load invoices: "+error.message);
+list.innerHTML='<tr><td colspan="7" class="empty">Could not load invoices.</td></tr>';
+return;
+}
+
+invoices=data||[];
+render();
+showMessage("Invoices loaded successfully.");
+}
+
+form.addEventListener("submit",async function(e){
 e.preventDefault();
+
+if(!currentUser){
+showMessage("Please log in first.");
+return;
+}
+
 const amount=Number(document.getElementById("amount").value);
-if(!Number.isFinite(amount)||amount<=0)return;
+const customer=document.getElementById("customer").value.trim();
+const item=document.getElementById("item").value.trim();
+const date=document.getElementById("date").value;
+const status=document.getElementById("status").value;
 
-invoices.push({
-id:"INV-"+String(Date.now()).slice(-7),
-customer:document.getElementById("customer").value.trim(),
-item:document.getElementById("item").value.trim(),
-amount,
-date:document.getElementById("date").value,
-status:document.getElementById("status").value
+if(!customer||!item||!date||!Number.isFinite(amount)||amount<=0){
+showMessage("Please enter valid invoice details.");
+return;
+}
+
+createBtn.disabled=true;
+createBtn.textContent="Saving...";
+
+const invoiceNumber="INV-"+Date.now();
+
+const {error}=await client.from("invoices").insert({
+user_id:currentUser.id,
+invoice_number:invoiceNumber,
+customer_name:customer,
+item_name:item,
+amount:amount,
+invoice_date:date,
+status:status
 });
+
+createBtn.disabled=false;
+createBtn.textContent="+ Create Invoice";
+
+if(error){
+showMessage("Could not save invoice: "+error.message);
+return;
+}
+
 form.reset();
-render();
+showMessage("Invoice saved successfully!");
+await loadInvoices();
 });
 
-function removeInvoice(index){
-if(confirm("Delete this invoice?")){
-invoices.splice(index,1);
-render();
-}
+list.addEventListener("click",async function(e){
+const button=e.target.closest("button[data-id]");
+if(!button)return;
+
+const id=button.dataset.id;
+
+if(!confirm("Delete this invoice permanently?"))return;
+
+button.disabled=true;
+
+const {error}=await client
+.from("invoices")
+.delete()
+.eq("id",id);
+
+if(error){
+showMessage("Could not delete invoice: "+error.message);
+button.disabled=false;
+return;
 }
 
-render();
+showMessage("Invoice deleted successfully.");
+await loadInvoices();
+});
+
+async function start(){
+if(SUPABASE_KEY==="sb_publishable_gZZqpriaVGwPnTqI0fJ-cA_WtdGJ6N7"){
+showMessage("Add your existing Supabase publishable key first.");
+return;
+}
+
+const {data,error}=await client.auth.getUser();
+
+if(error||!data.user){
+window.location.href="auth.html";
+return;
+}
+
+currentUser=data.user;
+await loadInvoices();
+}
+
+start();
 </script>
 </body>
-  </html>
-  
+</html>
